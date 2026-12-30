@@ -33,21 +33,24 @@ class Planner(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/health":
             return self.reply("MyPlanner")
-        if self.path not in ("/api/events", "/api/theme"):
+        if self.path not in ("/api/events", "/api/theme", "/api/tasks"):
             return super().do_GET()
         try:
             with closing(connect()) as db:
                 if self.path == "/api/theme":
                     return self.reply(db.execute("SELECT theme FROM dbo.PlannerSettings WHERE id=1").fetchval())
+                if self.path == "/api/tasks":
+                    rows = db.execute("SELECT id,topic,title,done FROM dbo.PlannerTasks ORDER BY done,id DESC")
+                    return self.reply([dict(zip(("id","topic","title","done"), r)) for r in rows])
                 rows = db.execute("""SELECT id,CONVERT(char(10),[day],23),
-                    CONVERT(char(5),[time],108),title,category,done
+                    CONVERT(char(5),[time],108),title,category,done,notes
                     FROM dbo.PlannerEvents ORDER BY [day],[time],id""")
-                self.reply([dict(zip(("id","day","time","title","category","done"), r)) for r in rows])
+                self.reply([dict(zip(("id","day","time","title","category","done","notes"), r)) for r in rows])
         except pyodbc.Error:
             self.reply(False, 503)
 
     def do_POST(self):
-        if (self.path not in ("/api/events", "/api/theme") or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"
+        if (self.path not in ("/api/events", "/api/theme", "/api/tasks") or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"
                 or self.headers.get("Content-Type") != "application/json"):
             return self.reply(False, 403)
         try:
@@ -65,7 +68,22 @@ class Planner(SimpleHTTPRequestHandler):
             if key is not None and (type(key) != int or not 0 < key < 2**63):
                 raise ValueError
             with closing(connect()) as db, db:
-                if item.get("delete"):
+                if self.path == "/api/tasks":
+                    topic = item["topic"]
+                    if topic not in ("viagens", "dinheiro", "livros"):
+                        raise ValueError
+                    if item.get("delete"):
+                        cursor = db.execute("DELETE FROM dbo.PlannerTasks WHERE id=? AND topic=?", key, topic)
+                    else:
+                        title = item["title"].strip()
+                        if not 1 <= len(title) <= 150:
+                            raise ValueError
+                        done = bool(item.get("done"))
+                        if key is None:
+                            cursor = db.execute("INSERT INTO dbo.PlannerTasks(title,done,topic) VALUES(?,?,?)", title, done, topic)
+                        else:
+                            cursor = db.execute("UPDATE dbo.PlannerTasks SET title=?,done=? WHERE id=? AND topic=?", title, done, key, topic)
+                elif item.get("delete"):
                     cursor = db.execute("DELETE FROM dbo.PlannerEvents WHERE id=?", (key,))
                 else:
                     day, time = item["day"], item["time"]
@@ -73,13 +91,16 @@ class Planner(SimpleHTTPRequestHandler):
                     stamp = day + " " + time
                     if (datetime.strptime(stamp, "%Y-%m-%d %H:%M").isoformat(timespec="minutes", sep=" ") != stamp
                             or not 1 <= len(title) <= 120 or item["category"] not in
-                            ("Pessoal", "Trabalho", "Estudos", "Saúde")):
+                            ("Pessoal", "Trabalho", "Estudos", "Saúde", "Concurso")):
                         raise ValueError
-                    values = (day, time, title, item["category"], bool(item.get("done")))
+                    notes = item.get("notes") or ""
+                    if not isinstance(notes, str) or len(notes)>1000:
+                        raise ValueError
+                    values = (day, time, title, item["category"], bool(item.get("done")), notes)
                     if key is None:
-                        cursor = db.execute("INSERT INTO dbo.PlannerEvents([day],[time],title,category,done) VALUES(?,?,?,?,?)", values)
+                        cursor = db.execute("INSERT INTO dbo.PlannerEvents([day],[time],title,category,done,notes) VALUES(?,?,?,?,?,?)", values)
                     else:
-                        cursor = db.execute("UPDATE dbo.PlannerEvents SET [day]=?,[time]=?,title=?,category=?,done=? WHERE id=?", values + (key,))
+                        cursor = db.execute("UPDATE dbo.PlannerEvents SET [day]=?,[time]=?,title=?,category=?,done=?,notes=? WHERE id=?", values + (key,))
                 if not cursor.rowcount:
                     return self.reply(False, 404)
         except (ValueError, TypeError, KeyError, AttributeError):
@@ -89,10 +110,15 @@ class Planner(SimpleHTTPRequestHandler):
         self.reply(True)
 
 
+class PlannerServer(ThreadingHTTPServer):
+    # Windows allows duplicate listeners when SO_REUSEADDR is enabled.
+    allow_reuse_address = sys.platform != "win32"
+
+
 if __name__ == "__main__":
     initialize()
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", 8765), Planner)
+        server = PlannerServer(("127.0.0.1", 8765), Planner)
     except OSError:
         if json.load(urlopen(URL + "/api/health", timeout=2)) != "MyPlanner":
             raise

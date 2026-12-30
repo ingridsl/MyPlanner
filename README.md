@@ -14,11 +14,22 @@ Na engrenagem do cabeçalho, escolha rosa com onça-pintada, laranja com
 coelhinho ou azul com capivara. A preferência vale para toda a agenda.
 Os dados ficam em `dbo.PlannerEvents` e `dbo.PlannerSettings` no banco Planner.
 
+Em **Concursos**, clique em **Novo concurso** e informe nome e data da prova.
+A contagem parte da data local de hoje e mostra o total de dias e, a partir
+de sete dias, o equivalente em semanas e dias. Clique na prova para editar
+ou excluir. As datas passadas ficam em **Provas anteriores**.
+
+O menu lateral abre **Concursos**, com as observações de cada prova, e
+**Viagens**, **Dinheiro** e **Livros**, cada uma com sua lista de tarefas.
+Use o círculo para concluir ou reabrir uma tarefa, o lápis para editar e
+a lixeira para excluir. Em telas pequenas o menu fica acima do conteúdo.
+As tarefas ficam em `dbo.PlannerTasks` e as observações em `dbo.PlannerEvents.notes`.
+
 ## Desenvolvimento
 
 Ambiente testado com Python 3.12, Node.js 18, Edge e ODBC Driver 17 for SQL Server.
 Mantenha o SQL Server ativo. Para uma nova instalação, use um banco existente
-com permissão para criar as duas tabelas na primeira execução. Crie um arquivo
+com permissão para criar as tabelas e adicionar a coluna de observações. Crie um arquivo
 `.env` na raiz, fora do Git, com os valores da sua instalação.
 
 ```ini

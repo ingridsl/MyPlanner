@@ -4,8 +4,42 @@ import {ChevronLeft, ChevronRight, Plus, X, Check, Trash2, Heart, CalendarDays, 
 import '@fontsource/nunito/latin-600.css'
 import '@fontsource/nunito/latin-800.css'
 import './style.css'
+import {Sidebar,Tasks,pages} from './sections'
 
-const categories = ['Pessoal','Trabalho','Estudos','Saúde']
+const categories = ['Pessoal','Trabalho','Estudos','Saúde','Concurso']
+const isExam = item => item?.category==='Concurso'
+
+function countdown(day,today){
+  // ISO date-only strings represent UTC midnights, even across DST changes.
+  const days = (Date.parse(day)-Date.parse(today))/86400000
+  if(days<0) return 'Data passada'
+  if(days===0) return 'É hoje!'
+  if(days===1) return 'Falta 1 dia'
+  const weeks = Math.floor(days/7), rest = days%7
+  const detail = weeks+' semana'+(weeks===1?'':'s')+
+    (rest?' e '+rest+' dia'+(rest===1?'':'s'):'')
+  return 'Faltam '+days+' dias'+(weeks?' · '+detail:'')
+}
+
+function Exams({events,today,edit,day,expanded}){
+  const exams = events.filter(isExam)
+  const past = exams.filter(item=>item.day<today).reverse()
+  const upcoming = exams.filter(item=>item.day>=today)
+  const row = item=><button key={item.id} className="exam" onClick={()=>edit(item)}>
+    <span><time dateTime={item.day}>{item.day.split('-').reverse().join('/')}</time>{item.title}
+      {expanded && <small>{item.notes||'Adicionar observações'}</small>}
+    </span>
+    <strong>{countdown(item.day,today)}</strong><Pencil size={15}/>
+  </button>
+  return <section className="card exams">
+    <nav><h2>{expanded?'Minhas provas':'Concursos'}</h2>
+      <button className="today" onClick={()=>edit({title:'',day,category:'Concurso',time:'00:00'})}><Plus size={18}/>Novo concurso</button>
+    </nav>
+    {!exams.length && <p>Adicione a data da prova para acompanhar quantos dias e semanas faltam.</p>}
+    {upcoming.map(row)}
+    {!!past.length && <details><summary>Provas anteriores ({past.length})</summary>{past.map(row)}</details>}
+  </section>
+}
 const pad = n => String(n).padStart(2,'0')
 const key = d => [String(d.getFullYear()).padStart(4,'0'),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 const format = (d,opts) => d.toLocaleDateString('pt-BR',opts)
@@ -17,12 +51,18 @@ const themes = {
 }
 
 function App(){
-  const [settings,showSettings] = useState(location.hash==='#configuracoes')
+  const [route,setRoute] = useState(location.hash.slice(1))
+  const settings = route==='configuracoes'
+  const page = Object.hasOwn(pages,route)?route:null
   const [theme,setTheme] = useState('jaguar')
   const [themeError,setThemeError] = useState('')
   const [saving,setSaving] = useState(true)
   useEffect(()=>{
-    const navigate = ()=>showSettings(location.hash==='#configuracoes')
+    const navigate = ()=>{
+      setRoute(location.hash.slice(1))
+      edit(null)
+      window.scrollTo(0,0)
+    }
     window.addEventListener('hashchange',navigate)
     loadTheme()
     return ()=>window.removeEventListener('hashchange',navigate)
@@ -51,7 +91,20 @@ function App(){
   const dialog = useRef()
   const month = date.getMonth(), year = date.getFullYear()
   const day = key(date)
-  const today = key(new Date())
+  const [today,setToday] = useState(()=>key(new Date()))
+  useEffect(()=>{
+    let timer
+    function update(){
+      clearTimeout(timer)
+      const now = new Date()
+      setToday(key(now))
+      const midnight = new Date(now).setHours(24,0,0,0)
+      timer = setTimeout(update,midnight-now)
+    }
+    update()
+    document.addEventListener('visibilitychange',update)
+    return ()=>{clearTimeout(timer);document.removeEventListener('visibilitychange',update)}
+  },[])
   const start = new Date(year,month,1).getDay()
   const length = Math.ceil((start+new Date(year,month+1,0).getDate())/7)*7
   const byDay = new Map()
@@ -86,18 +139,21 @@ function App(){
   const field = name => ({value:draft[name],onChange:e=>edit({...draft,[name]:e.target.value})})
   return <main>
     <header><img width="42" src="/icon.svg" alt=""/>MyPlanner
-      {settings ? <a href="#agenda"><ChevronLeft/>Voltar à agenda</a> : <>
+      {settings||page ? <a href="#agenda"><ChevronLeft/>Voltar à agenda</a> : <>
         <a href="#configuracoes" title="Configurações" aria-label="Configurações"><Settings/></a>
         <button className="primary" onClick={add}><Plus/> Novo compromisso</button>
       </>}
     </header>
+    <div className="workspace">
+    <Sidebar page={page}/>
+    <div className="content">
     {themeError && <p role="alert">{themeError}</p>}
     <section className="banner">
-      <div><h1>{settings?'Configurações':'Minha agenda'} <Heart fill="currentColor"/></h1>
-      {settings?'Deixe a agenda com a sua cara.':'Um dia de cada vez, no seu ritmo.'}</div>
+      <div><h1>{page?pages[page][0]:settings?'Configurações':'Minha agenda'} <Heart fill="currentColor"/></h1>
+      {page?pages[page][2]:settings?'Deixe a agenda com a sua cara.':'Um dia de cada vez, no seu ritmo.'}</div>
       <img src={'/'+theme+'.svg'} alt={themes[theme][1]}/>
     </section>
-    {settings ? <section className="card preferences">
+    {page && page!=='concursos' ? <Tasks key={page} topic={page}/> : settings ? <section className="card preferences">
       <h2>Tema e mascote</h2>
       <p>Escolha uma combinação. A agenda salva sua preferência automaticamente.</p>
       <div className="choices">
@@ -111,7 +167,8 @@ function App(){
       </div>
     </section> : <>
     {error && !draft && <p role="alert">{error}</p>}
-    <div className="layout">
+    <Exams events={events} day={day} today={today} edit={edit} expanded={page==='concursos'}/>
+    {!page && <div className="layout">
       <section className="calendar card">
         <nav><h2>{format(date,{month:'long'})} {year}</h2>
           <button className="today" onClick={()=>select(new Date())}>Hoje</button>
@@ -140,7 +197,7 @@ function App(){
           {list.map(item=><article className={color(item)} key={item.id}>
             <button disabled={busy} aria-label={item.done?'Reabrir':'Concluir'} className="check" onClick={()=>save({...item,done:!item.done})}>{!!item.done && <Check size={16}/>}</button>
             <button className="details" onClick={()=>edit(item)}>
-              <div><small>{item.time} · {item.category}</small>
+              <div><small>{isExam(item)?'Concurso · '+countdown(item.day,today):item.time+' · '+item.category}</small>
               <div style={{textDecoration:item.done?'line-through':''}}>{item.title}</div></div><Pencil size={16}/>
             </button>
           </article>)}
@@ -150,20 +207,23 @@ function App(){
         </div>}
         <button className="outline" onClick={add}><CalendarPlus/> Adicionar compromisso</button>
       </section>
-    </div>
+    </div>}
     {draft && <dialog ref={dialog} onCancel={()=>edit(null)}>
       <form onSubmit={e=>{e.preventDefault();save(draft)}}>
-        <nav><h2>{draft.id?'Editar':'Novo'} compromisso</h2><button type="button" aria-label="Fechar" onClick={()=>edit(null)}><X/></button></nav>
-        <label>Título<input autoFocus required pattern=".*\S.*" maxLength="120" placeholder="O que você vai fazer?" {...field('title')}/></label>
-        <div className="pair"><label>Data<input required type="date" min="0100-01-01" max="9999-12-31" {...field('day')}/></label>
-        <label>Horário<input required type="time" {...field('time')}/></label></div>
-        <label>Categoria<select {...field('category')}>{categories.map(c=><option key={c}>{c}</option>)}</select></label>
+        <nav><h2>{draft.id?'Editar':'Novo'} {isExam(draft)?'concurso':'compromisso'}</h2><button type="button" aria-label="Fechar" onClick={()=>edit(null)}><X/></button></nav>
+        <label>{isExam(draft)?'Nome do concurso':'Título'}<input autoFocus required pattern=".*\S.*" maxLength="120" placeholder={isExam(draft)?'Ex.: TJSP – Escrevente':'O que você vai fazer?'} {...field('title')}/></label>
+        <div className="pair"><label>{isExam(draft)?'Data da prova':'Data'}<input required type="date" min="0100-01-01" max="9999-12-31" {...field('day')}/></label>
+        {!isExam(draft) && <label>Horário<input required type="time" {...field('time')}/></label>}</div>
+        {!isExam(draft) && <label>Categoria<select {...field('category')}>{categories.slice(0,4).map(c=><option key={c}>{c}</option>)}</select></label>}
+        {isExam(draft) && <label>Observações<textarea maxLength={1000} rows={4} placeholder="Local, inscrição, edital…" value={draft.notes||''} onChange={e=>edit({...draft,notes:e.target.value})}/></label>}
         {error && <p role="alert">{error}</p>}
-        <nav>{draft.id && <button type="button" disabled={busy} onClick={()=>confirm('Excluir este compromisso?') && save({...draft,delete:true})}><Trash2/>Excluir</button>}
+        <nav>{draft.id && <button type="button" disabled={busy} onClick={()=>confirm(isExam(draft)?'Excluir este concurso?':'Excluir este compromisso?') && save({...draft,delete:true})}><Trash2/>Excluir</button>}
         <button className="primary" disabled={busy}>Salvar</button></nav>
       </form>
     </dialog>}
     </>}
+    </div>
+    </div>
   </main>
 }
 createRoot(document.getElementById('root')).render(<App/>)

@@ -25,6 +25,17 @@ def initialize():
                 done BIT NOT NULL)
         """)
         db.execute("""
+            IF COL_LENGTH('dbo.PlannerEvents', 'notes') IS NULL
+                ALTER TABLE dbo.PlannerEvents ADD notes NVARCHAR(2000) NULL
+        """)
+        db.execute("""
+            IF OBJECT_ID('dbo.PlannerTasks', 'U') IS NULL
+            CREATE TABLE dbo.PlannerTasks(
+                id INT IDENTITY PRIMARY KEY,
+                topic VARCHAR(12) NOT NULL CHECK(topic IN ('viagens','dinheiro','livros')),
+                title NVARCHAR(300) NOT NULL, done BIT NOT NULL)
+        """)
+        db.execute("""
             IF OBJECT_ID('dbo.PlannerSettings', 'U') IS NULL
             BEGIN
                 CREATE TABLE dbo.PlannerSettings(
