@@ -1,4 +1,23 @@
 export const areas = ['Básicos','Complementares','Específicos']
+export function topicsFor(data,index){
+  const topics=new Map()
+  const add=name=>{
+    const key=name.trim().toLocaleLowerCase('pt-BR')
+    if(key&&!topics.has(key)) topics.set(key,name.trim())
+  }
+  data.rules.areas[index].topics.forEach(add)
+  for(const m of data.mocks) m.parts.find(p=>p.index===index)?.rows.forEach(r=>add(r.topic))
+  return [...topics.values()]
+}
+
+export function standing(points,minimum,margin=10){
+  if(minimum==null) return null
+  const value=Math.round(points*100)/100
+  if(value<minimum) return ['low','Abaixo do mínimo']
+  if(value===minimum) return ['near','No mínimo']
+  if(value<=minimum*(1+margin/100)+1e-8) return ['near','Pouco acima']
+  return ['high','Acima da margem']
+}
 export const initial = {
   rules:{board:'',kind:'ABCDE',penalty:false,extra:false,
     areas:areas.map(()=>({weight:1,topics:[]}))},
@@ -14,6 +33,20 @@ export function plan(data,examDay,today){
   const target=days?Math.ceil((remaining+todayDone)/days):0
   return {end,days,done,remaining,target,left:Math.max(0,target-todayDone),
     tomorrow:days>1?Math.ceil(remaining/(days-1)):0}
+}
+
+// Distribute the remaining workload assuming today's target is completed.
+export function forecast(p,today,offset=0){
+  const days=p.days-1
+  const remaining=Math.max(0,p.remaining-p.left)
+  const base=days>0?Math.floor(remaining/days):0
+  return Array.from({length:Math.max(0,Math.min(7,p.days-offset))},(_,i)=>{
+    const n=offset+i
+    return {
+      day:new Date(Date.parse(today)+n*86400000).toISOString().slice(0,10),
+      target:n===0?p.target:base+Number(n<=remaining%days)
+    }
+  })
 }
 
 export function score(rows,weight,penalty){

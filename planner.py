@@ -57,12 +57,14 @@ class Planner(SimpleHTTPRequestHandler):
                 if self.path == "/api/tasks":
                     rows = db.execute("SELECT id,topic,title,done FROM dbo.PlannerTasks ORDER BY done,id DESC")
                     return self.reply([dict(zip(("id","topic","title","done"), r)) for r in rows])
+                focus = db.execute("SELECT focusId FROM dbo.PlannerSettings WHERE id=1").fetchval()
                 rows = db.execute("""SELECT id,CONVERT(char(10),[day],23),
                     CONVERT(char(5),[time],108),title,category,done,notes,revision,study
                     FROM dbo.PlannerEvents ORDER BY [day],[time],id""")
                 result = []
                 for row in rows:
                     event = dict(zip(("id","day","time","title","category","done","notes","revision"), row))
+                    event["focus"] = row[0] == focus and row[1] > datetime.now().date().isoformat()
                     if row[8]:
                         event["study"] = json.loads(row[8])
                     result.append(event)
@@ -71,7 +73,7 @@ class Planner(SimpleHTTPRequestHandler):
             self.reply(False, 503)
 
     def do_POST(self):
-        if (self.path not in ("/api/events", "/api/theme", "/api/tasks", "/api/study") or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"
+        if (self.path not in ("/api/events", "/api/theme", "/api/tasks", "/api/study", "/api/focus") or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"
                 or self.headers.get("Content-Type") != "application/json"):
             return self.reply(False, 403)
         try:
@@ -89,7 +91,12 @@ class Planner(SimpleHTTPRequestHandler):
             if key is not None and (type(key) != int or not 0 < key < 2**63):
                 raise ValueError
             with closing(connect()) as db, db:
-                if self.path == "/api/study":
+                if self.path == "/api/focus":
+                    if key is not None and not db.execute("""SELECT id FROM dbo.PlannerEvents WITH (UPDLOCK)
+                            WHERE id=? AND category='Concurso' AND [day] > CAST(GETDATE() AS date)""", key).fetchone():
+                        raise ValueError
+                    cursor = db.execute("UPDATE dbo.PlannerSettings SET focusId=? WHERE id=1", key)
+                elif self.path == "/api/study":
                     revision = item["revision"]
                     if type(revision) != int or not 0 <= revision < 2**31:
                         raise ValueError
@@ -116,6 +123,7 @@ class Planner(SimpleHTTPRequestHandler):
                         else:
                             cursor = db.execute("UPDATE dbo.PlannerTasks SET title=?,done=? WHERE id=? AND topic=?", title, done, key, topic)
                 elif item.get("delete"):
+                    db.execute("UPDATE dbo.PlannerSettings SET focusId=NULL WHERE focusId=?", key)
                     cursor = db.execute("DELETE FROM dbo.PlannerEvents WHERE id=?", (key,))
                 else:
                     day, time = item["day"], item["time"]
@@ -132,6 +140,8 @@ class Planner(SimpleHTTPRequestHandler):
                     if key is None:
                         cursor = db.execute("INSERT INTO dbo.PlannerEvents([day],[time],title,category,done,notes) VALUES(?,?,?,?,?,?)", values)
                     else:
+                        if day <= datetime.now().date().isoformat() or item["category"] != "Concurso":
+                            db.execute("UPDATE dbo.PlannerSettings SET focusId=NULL WHERE focusId=?", key)
                         cursor = db.execute("UPDATE dbo.PlannerEvents SET [day]=?,[time]=?,title=?,category=?,done=?,notes=? WHERE id=?", values + (key,))
                 if not cursor.rowcount:
                     return self.reply(False, 404)

@@ -1,5 +1,6 @@
 import React, {useState} from 'react'
-import {areas,score,results} from './study.mjs'
+import {areas,score,results,topicsFor} from './study.mjs'
+import Minimum from './Minimum'
 import {Plus,X} from 'lucide-react'
 
 const emptyRow = topic=>({topic,right:0,wrong:0,blank:0})
@@ -36,13 +37,30 @@ export default function Mock({data,today,save,editing,cancel,grade}){
       <label>Nome do simulado<input maxLength={120} placeholder="Ex.: Simulado 01" value={mock.name} onChange={e=>set({...mock,name:e.target.value})}/></label>
       <label>Data do simulado<input type="date" required max={today} value={mock.day} onChange={e=>set({...mock,day:e.target.value})}/></label>
     </div>
+    {editing===null && data.mocks.some(m=>m.parts.some(p=>p.rows.some(r=>r.topic))) &&
+      <label>Reaproveitar conteúdos de um simulado
+        <select value="" onChange={e=>{
+          const source=data.mocks[Number(e.target.value)]
+          if(mock.parts.some(p=>p.rows.some(r=>r.topic||r.right||r.wrong||r.blank)) &&
+            !confirm('Substituir os conteúdos e zerar os resultados deste formulário?')) return
+          set({...mock,parts:mock.parts.map(p=>{
+            const rows=source.parts.find(a=>a.index===p.index)?.rows
+            return {...p,rows:rows?.map(r=>emptyRow(r.topic))||[emptyRow('')]}
+          })})
+        }}>
+          <option value="" disabled>Escolha a lista para copiar sem as notas</option>
+          {data.mocks.map((m,i)=>m.parts.some(p=>p.rows.some(r=>r.topic))&&
+            <option key={i} value={i}>{m.name||'Simulado '+(i+1)} · {m.day.split('-').reverse().join('/')}</option>)}
+        </select>
+      </label>}
     <p>Use uma linha para o total da área ou uma por conteúdo. Preencha também as questões em branco para calcular o percentual.</p>
     {mock.parts.map((part,i)=>{
-      const topics=rules.areas[part.index].topics
+      const topics=topicsFor(data,part.index)
       const update=rows=>set({...mock,parts:change(mock.parts,i,{...part,rows})})
       return <section className="mockArea" key={part.index}>
         <div className="studyHeading"><strong>Conhecimentos {areas[part.index].toLowerCase()} · peso {part.weight}</strong>
           <b>{grade(totals.parts[i])}</b></div>
+        <Minimum rules={rules} part={totals.parts[i]}/>
         <datalist id={'topics'+i}>{topics.map(t=><option key={t} value={t}/>)}</datalist>
         {part.rows.map((r,j)=>{
           const patch=values=>update(change(part.rows,j,{...r,...values}))

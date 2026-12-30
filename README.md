@@ -49,6 +49,24 @@ concurso tem regras, simulados e registros diários independentes.
 O plano é salvo em `dbo.PlannerEvents.study` e acompanha a exclusão do concurso.
 Para testar os cálculos, execute `node study.test.mjs`.
 
+Em **Minhas provas**, a estrela define uma única prova futura como foco.
+Ela aparece primeiro e abre por padrão no plano de estudos. Use **−** e **+**
+no cartão para ajustar o total de hoje. Em **Plano de estudos → Tarefas**,
+escolha uma data para cadastrar tarefas ou consultar a previsão semanal.
+Marcar uma tarefa acrescenta uma unidade ao total daquele dia. O registro
+manual deve incluir as tarefas já marcadas.
+
+Em **Regras e conteúdos**, defina os mínimos em pontos após aplicar os pesos.
+A margem inicial de 10% sobre o mínimo é ajustável. Por exemplo, para mínimo
+de 50, notas de 50 até 55 aparecem em amarelo. Os alertas usam as regras de
+mínimo atuais. Ao criar um simulado, é possível copiar apenas a lista de
+conteúdos de um simulado anterior da mesma prova.
+
+Em **Comparar concursos**, conecte áreas ou conteúdos e atribua um percentual
+de semelhança. A conexão aparece nas duas provas e pode ser editada na origem.
+Para registrar uma ocorrência sem cadastrar uma prova, escolha **Concurso
+não cadastrado** e informe o nome.
+
 ## Desenvolvimento
 
 Ambiente testado com Python 3.12, Node.js 18, Edge e ODBC Driver 17 for SQL Server.

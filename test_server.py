@@ -9,7 +9,7 @@ db.execute("SELECT TOP 0 * INTO #Events FROM dbo.PlannerEvents")
 db.execute("ALTER TABLE #Events ADD DEFAULT 0 FOR revision")
 db.execute("SELECT TOP 0 * INTO #Tasks FROM dbo.PlannerTasks")
 db.execute("SELECT TOP 0 * INTO #Settings FROM dbo.PlannerSettings")
-db.execute("INSERT INTO #Settings VALUES (1,'jaguar')")
+db.execute("INSERT INTO #Settings(id,theme) VALUES (1,'jaguar')")
 db.commit()
 
 

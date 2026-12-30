@@ -24,17 +24,38 @@ def text(value):
 
 def validate_study(data, exam_day):
     rules = data["rules"]
+    margin = rules.get("margin", 10)
+    require(type(margin) in (int, float) and 0 <= margin <= 100)
     text(rules["board"])
     require(rules["kind"] in ("Certo e errado", "ABCDE"))
     require(type(rules["penalty"]) is bool and type(rules["extra"]) is bool)
     require(isinstance(rules["areas"], list) and len(rules["areas"]) == 3)
     for area in rules["areas"]:
         weight(area["weight"])
+        minimum = area.get("minimum")
+        if minimum is not None:
+            require(type(minimum) in (int, float) and 0 <= minimum <= 10000000000)
         require(isinstance(area["topics"], list))
         for topic in area["topics"]:
             text(topic)
             require(topic.strip())
     count(data["goal"])
+    for day, tasks in data.get("daily", {}).items():
+        valid_day(day)
+        require(isinstance(tasks, list))
+        for task in tasks:
+            text(task["name"])
+            require(task["name"].strip() and type(task["done"]) is bool)
+        require(sum(t["done"] for t in tasks) <= data["log"].get(day, 0))
+    links = data.get("links", [])
+    require(isinstance(links, list))
+    for link in links:
+        require(link["source"] in (0, 1, 2) and link["target"] in (0, 1, 2))
+        require(type(link["percent"]) is int and 0 <= link["percent"] <= 100)
+        for field in ("external", "fromTopic", "toTopic"):
+            text(link[field])
+        require((type(link["id"]) is int and link["id"] > 0) or
+                (link["id"] is None and link["external"].strip()))
     if data["deadline"] != "":
         valid_day(data["deadline"])
         require(data["deadline"] <= exam_day)

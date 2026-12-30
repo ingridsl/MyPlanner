@@ -3,16 +3,19 @@ import {areas,initial,plan,score,results} from './study.mjs'
 import './study.css'
 import Mock from './Mock'
 import Chart from './Chart'
+import Minimum from './Minimum'
+import Compare from './Compare'
+import TaskList from './TaskList'
 
 const dateLabel = day=>day.split('-').reverse().join('/')
 const fmt = n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2})
 const grade = s=>s.max?fmt(s.points)+' / '+fmt(s.max)+' · '+fmt(s.percent)+'%':'Sem questões'
 const number = {type:'number',min:0,max:10000000,step:1,required:true}
-const tabs=['Progresso','Regras e conteúdos','Simulados','Tarefas']
+const tabs=['Progresso','Regras e conteúdos','Simulados','Tarefas','Comparar concursos']
 
 export default function Study({exams,today,setEvents}){
   const [selected,choose]=useState(null)
-  const exam=exams.find(e=>e.id===selected)||exams.find(e=>e.day>=today)||exams.at(-1)
+  const exam=exams.find(e=>e.id===selected)||exams.find(e=>e.focus&&e.day>today)||exams.find(e=>e.day>=today)||exams.at(-1)
   if(!exam) return null
   return <section className="study card">
     <div className="studyHeading"><h2>Plano de estudos</h2>
@@ -20,24 +23,17 @@ export default function Study({exams,today,setEvents}){
         {exams.map(e=><option key={e.id} value={e.id}>{e.title} · {dateLabel(e.day)}</option>)}
       </select>
     </div>
-    <Panel key={exam.id} exam={exam} today={today} setEvents={setEvents}/>
+    <Panel key={exam.id} exams={exams} exam={exam} today={today} setEvents={setEvents}/>
   </section>
 }
 
-function Panel({exam,today,setEvents}){
-  const [tab,open]=useState(0)
+export function useStudySave(exam,setEvents){
   const [busy,lock]=useState(false)
   const [message,notify]=useState('')
-  const [editing,setEditing]=useState(null)
   const data=exam.study||initial
-  const end=data.deadline>exam.day?exam.day:data.deadline
-  function navigate(index){
-    setEditing(null)
-    notify('')
-    open(index)
-  }
-  async function save(patch,next=tab){
-    const study={...data,deadline:end,...patch}
+  async function persist(patch){
+    const deadline=data.deadline>exam.day?exam.day:data.deadline
+    const study={...data,deadline,...patch}
     lock(true)
     notify('')
     try{
@@ -46,10 +42,28 @@ function Panel({exam,today,setEvents}){
       if(response.status===409) return notify('O concurso mudou em outra janela. Recarregue a página.')
       if(!response.ok) throw Error()
       setEvents(all=>all.map(e=>e.id===exam.id?{...e,study,revision:exam.revision+1}:e))
-      navigate(next)
-      notify('Alterações salvas.')
+      return true
     }catch{notify('Não foi possível salvar. Confira os dados e tente novamente.')}
     finally{lock(false)}
+  }
+  return {persist,busy,message,notify,data}
+}
+
+function Panel({exams,exam,today,setEvents}){
+  const [tab,open]=useState(0)
+  const {persist,busy,message,notify,data}=useStudySave(exam,setEvents)
+  const [editing,setEditing]=useState(null)
+  function navigate(index){
+    setEditing(null)
+    notify('')
+    open(index)
+  }
+  async function save(patch,next=tab){
+    if(await persist(patch)){
+      navigate(next)
+      notify('Alterações salvas.')
+      return true
+    }
   }
   const records=data.mocks.map((mock,index)=>({...mock,index,...results(mock)}))
     .sort((a,b)=>a.day.localeCompare(b.day))
@@ -64,6 +78,8 @@ function Panel({exam,today,setEvents}){
         <button className="today" onClick={()=>navigate(2)}>Novo simulado</button>
       </div>
       {records.length ? <>
+        <div className="studyActions">{records.at(-1).parts.map(p=>
+          <Minimum key={p.index} rules={data.rules} part={p} latest/>)}</div>
         <Chart records={records}/>
         <h3>Histórico</h3>
         {records.slice().reverse().map(m=><details key={m.index}>
@@ -71,6 +87,7 @@ function Panel({exam,today,setEvents}){
           <p>{m.penalty?'Uma errada anula uma certa':'Sem desconto por erro'}</p>
           {m.parts.map(p=><div key={p.index} className="areaSummary">
             <strong>{areas[p.index]} · peso {fmt(p.weight)} · {grade(p)}</strong>
+            <Minimum rules={data.rules} part={p}/>
             {p.rows.map((r,i)=><div key={i}>{r.topic||'Área inteira'} · {r.right} certas, {r.wrong} erradas, {r.blank} em branco · {grade(score([r],p.weight,m.penalty))}</div>)}
           </div>)}
           <div className="studyActions">
@@ -83,6 +100,7 @@ function Panel({exam,today,setEvents}){
     {tab===1 && <Rules {...props}/>}
     {tab===2 && <Mock {...props} grade={grade} editing={editing} cancel={()=>navigate(0)}/>}
     {tab===3 && <Goal {...props} key={today}/>}
+    {tab===4 && <Compare {...props} exams={exams}/>}
   </fieldset>
 }
 
@@ -95,9 +113,10 @@ function Rules({data,save}){
     const updated=rules.areas.map((a,i)=>{
       if(i===1&&!rules.extra) return a
       const topics=fields.get('topics'+i).split(/[;,\n]/).map(s=>s.trim()).filter(Boolean)
-      return {weight:Number(fields.get('weight'+i)),topics:[...new Set(topics)]}
+      const min=fields.get('minimum'+i)
+      return {weight:Number(fields.get('weight'+i)),topics:[...new Set(topics)],minimum:min===''?null:Number(min)}
     })
-    save({rules:{...rules,areas:updated}},0)
+    save({rules:{...rules,areas:updated,margin:Number(fields.get('margin'))}},0)
   }
   return <form onSubmit={submit}>
     <div className="studyFields">
@@ -116,11 +135,15 @@ function Rules({data,save}){
     <label className="toggle"><input type="checkbox" checked={rules.penalty} onChange={e=>patch({penalty:e.target.checked})}/>Uma errada anula uma certa na mesma área</label>
     <label className="toggle"><input type="checkbox" checked={rules.extra} onChange={e=>patch({extra:e.target.checked})}/>Incluir conhecimentos complementares</label>
     <p>Separe os conteúdos por vírgula ou por linha. Os pesos e a correção valem para os novos simulados.</p>
+    <p>Informe os mínimos em pontos já ponderados. Deixe em branco para não avaliar a área. Os alertas usam os mínimos atuais, inclusive no histórico.</p>
+    <label>Margem de atenção acima do mínimo (%)<input type="number" name="margin" required min="0" max="100" step="0.1" defaultValue={rules.margin??10}/></label>
     {areas.map((name,i)=><div className="ruleLine" key={name} hidden={i===1&&!rules.extra}>
       <label>Conhecimentos {name.toLowerCase()}<textarea rows={2} name={'topics'+i}
         placeholder={i===2?'Banco de dados, IA':'Conteúdos da área'} defaultValue={rules.areas[i].topics.join(', ')}/></label>
       <label>Peso<input type="number" name={'weight'+i} min="0.01" max="1000" step="0.01"
         disabled={i===1&&!rules.extra} required defaultValue={rules.areas[i].weight}/></label>
+      <label>Mínimo<input type="number" name={'minimum'+i} min="0" max="10000000000" step="0.01"
+        disabled={i===1&&!rules.extra} defaultValue={rules.areas[i].minimum??''}/></label>
     </div>)}
     <div className="studyActions"><button className="primary">Salvar regras</button></div>
   </form>
@@ -151,7 +174,8 @@ function Log({day,data,save,today}){
     else delete log[day]
     save({log})
   }}>
-    <label>{day===today?'Total feito hoje':'Total do dia'}<input {...number} name="amount" defaultValue={data.log[day]||0}/></label>
+    <label>{day===today?'Total feito hoje':'Total do dia'}<input {...number} name="amount" key={data.log[day]||0}
+      min={data.daily?.[day]?.filter(t=>t.done).length||0} defaultValue={data.log[day]||0}/></label>
     <button className="today">Registrar</button>
   </form>
 }
@@ -172,11 +196,11 @@ function Goal({data,exam,today,save}){
       <button className="primary">Salvar meta</button>
     </form>
     <h3>Registro diário</h3>
-    <p>Informe o total feito na data. Um novo registro substitui o anterior. Use zero para removê-lo.</p>
+    <p>O total inclui as tarefas marcadas na lista. Um novo registro substitui o anterior. Desmarque as tarefas antes de zerar o dia.</p>
     <div className="studyActions">
-      <label>Dia de estudo<input type="date" max={today} value={day} onChange={e=>setDay(e.target.value)}/></label>
+      <label>Dia de estudo<input type="date" value={day} onChange={e=>setDay(e.target.value||today)}/></label>
       {day&&day<=today&&<Log key={day} day={day} today={today} data={data} save={save}/>}
     </div>
-    {Object.entries(data.log).sort().reverse().map(([d,n])=><button className="logRow" key={d} onClick={()=>setDay(d)}>{dateLabel(d)} · {n} feitas</button>)}
+    <TaskList data={data} exam={exam} today={today} day={day} choose={setDay} save={save}/>
   </>
 }

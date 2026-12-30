@@ -46,7 +46,11 @@ def initialize():
                 CREATE TABLE dbo.PlannerSettings(
                     id INT PRIMARY KEY CHECK(id=1),
                     theme VARCHAR(12) NOT NULL CHECK(theme IN ('jaguar','bunny','capybara')))
-                INSERT INTO dbo.PlannerSettings VALUES (1,'jaguar')
+                INSERT INTO dbo.PlannerSettings(id,theme) VALUES (1,'jaguar')
             END
+        """)
+        db.execute("""
+            IF COL_LENGTH('dbo.PlannerSettings', 'focusId') IS NULL
+                ALTER TABLE dbo.PlannerSettings ADD focusId INT NULL
         """)
 

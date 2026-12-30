@@ -6,6 +6,7 @@ import '@fontsource/nunito/latin-800.css'
 import './style.css'
 import {Sidebar,Tasks,pages} from './sections'
 import Study from './Study'
+import ExamDay from './ExamDay'
 
 const categories = ['Pessoal','Trabalho','Estudos','Saúde','Concurso']
 const isExam = item => item?.category==='Concurso'
@@ -22,16 +23,19 @@ function countdown(day,today){
   return 'Faltam '+days+' dias'+(weeks?' · '+detail:'')
 }
 
-function Exams({events,today,edit,day,expanded}){
+function Exams({events,today,edit,day,expanded,setEvents}){
   const exams = events.filter(isExam)
   const past = exams.filter(item=>item.day<today).reverse()
-  const upcoming = exams.filter(item=>item.day>=today)
-  const row = item=><button key={item.id} className="exam" onClick={()=>edit(item)}>
+  const upcoming = exams.filter(item=>item.day>=today).sort((a,b)=>Number(b.focus&&b.day>today)-Number(a.focus&&a.day>today))
+  const row = item=><div key={item.id} className={expanded?'examBox':''}>
+    <button className="exam" onClick={()=>edit(item)}>
     <span><time dateTime={item.day}>{item.day.split('-').reverse().join('/')}</time>{item.title}
       {expanded && <small>{item.notes||'Adicionar observações'}</small>}
     </span>
     <strong>{countdown(item.day,today)}</strong><Pencil size={15}/>
-  </button>
+    </button>
+    {expanded&&<ExamDay exam={item} today={today} setEvents={setEvents}/>}
+  </div>
   return <section className="card exams">
     <nav><h2>{expanded?'Minhas provas':'Concursos'}</h2>
       <button className="today" onClick={()=>edit({title:'',day,category:'Concurso',time:'00:00'})}><Plus size={18}/>Novo concurso</button>
@@ -169,7 +173,7 @@ function App(){
       </div>
     </section> : <>
     {error && !draft && <p role="alert">{error}</p>}
-    <Exams events={events} day={day} today={today} edit={edit} expanded={page==='concursos'}/>
+    <Exams events={events} day={day} today={today} edit={edit} expanded={page==='concursos'} setEvents={setEvents}/>
     {page==='concursos' && <Study exams={events.filter(isExam)} today={today} setEvents={setEvents}/>}
     {!page && <div className="layout">
       <section className="calendar card">
