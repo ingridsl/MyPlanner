@@ -40,6 +40,12 @@ def validate_study(data, exam_day):
             text(topic)
             require(topic.strip())
     count(data["goal"])
+    previous = data.get("pastTopics", [])
+    require(isinstance(previous, list))
+    for entry in previous:
+        require(type(entry["area"]) is int and entry["area"] in (0, 1, 2))
+        text(entry["topic"])
+        require(entry["topic"].strip())
     for day, tasks in data.get("daily", {}).items():
         valid_day(day)
         require(isinstance(tasks, list))

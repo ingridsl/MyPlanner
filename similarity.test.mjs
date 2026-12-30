@@ -1,19 +1,30 @@
 import assert from 'node:assert/strict'
-import {comparisons,manualLinks} from './similarity.mjs'
+import {diagram} from './similarity.mjs'
 import {initial} from './study.mjs'
 
 function exam(id,topics){
   const areas=initial.rules.areas.map((a,i)=>i===2?{...a,topics}:a)
   return {id,study:{...initial,rules:{...initial.rules,areas}}}
 }
-const exams=[exam(1,['IA','Lógica','LOGICA']),exam(2,['ia','BD']),exam(3,['Redes']),{id:4}]
-exams[1].study.mocks=[{parts:[{index:0,rows:[{topic:'  lógica '}]}]}]
-const rows=comparisons(exams)
-assert.equal(rows.length,6)
-assert.deepEqual(rows.map(p=>p.percent),[67,0,null,0,null,null])
-assert.equal(comparisons(exams,2)[0].percent,33)
-assert.equal(comparisons(exams,0)[0].percent,null)
-exams[0].study.links=[{id:2,percent:80},{id:null,external:'Outra prova',percent:15}]
-assert.deepEqual(manualLinks(exams).map(l=>l.percent),[80,15])
-assert.equal(comparisons(exams)[0].percent,67)
+const exams=[exam(1,['IA','BD']),exam(2,['IA','Banco de dados']),exam(3,['Redes']),{id:4}]
+exams[1].study.mocks=[{parts:[{index:0,rows:[{topic:'Lógica'}]}]}]
+const graph=diagram(exams)
+assert.equal(graph.groups.filter(g=>!g.exam.past).length,4)
+assert.equal(graph.groups.filter(g=>g.exam.past).length,1)
+assert.equal(graph.links.length,0)
+assert.ok(graph.groups[1].sections[0].has('Lógica'))
+assert.notEqual(graph.groups[0].sections[2].get('IA').key,graph.groups[1].sections[2].get('IA').key)
+exams[0].study.links=[
+  {id:2,source:2,target:2,fromTopic:'BD',toTopic:'Banco de dados',percent:88},
+  {id:null,external:'Outra prova',source:2,target:0,fromTopic:'',toTopic:'',percent:15},
+  {id:3,source:2,target:2,fromTopic:'IA',toTopic:'Redes',percent:0}
+]
+assert.deepEqual(diagram(exams).links.map(l=>l.percent),[88,15,0])
+assert.deepEqual(diagram(exams,true).links.map(l=>l.percent),[15])
+exams[0].study.pastTopics=[{area:2,topic:'IA'}]
+const past=diagram(exams).links.filter(l=>l.past)
+assert.equal(past.length,1)
+assert.equal(past[0].a.exam.id,1)
+assert.equal(past[0].b.exam.title,'Aprendizado passado')
+assert.equal(past[0].percent,undefined)
 console.log('Comparações OK')

@@ -64,15 +64,18 @@ conteúdos de um simulado anterior da mesma prova.
 
 ## Semelhança entre concursos
 
-Na página **Concursos**, o diagrama Sankey compara automaticamente cada par
-de provas cadastradas. O percentual é a quantidade de conteúdos em comum
-dividida pelo total de conteúdos distintos do par, considerando as regras
-e os simulados. Acentos, espaços extras e maiúsculas são ignorados. Quando
-falta uma lista, a faixa indica **Sem dados**. O filtro de área é opcional.
+Na página **Concursos**, o diagrama Sankey mostra os conteúdos das regras e
+dos simulados, agrupados por prova e área. Cada faixa corresponde a uma
+equivalência informada por você. Nomes iguais não criam conexões.
 
-Clique em uma faixa para consultar os conteúdos em comum e conectar áreas
-ou conteúdos manualmente. As estimativas manuais aparecem separadas. Use
-**+ Externo** para registrar uma conexão com uma prova não cadastrada.
+Clique em dois itens de provas diferentes, informe o percentual e salve.
+Para registrar uma prova não cadastrada, escolha o primeiro item e clique em
+**+ Concurso externo**. Clique no percentual para editar ou excluir a conexão.
+**Só áreas** exibe as avaliações feitas diretamente entre áreas inteiras.
+
+Em **Todos os conteúdos**, clique no assunto e em **Aprendizado passado**
+para indicar que já o estudou. A ligação azul vale apenas para o conteúdo
+daquela área e prova. Clique em **Já vi** para remover a marcação.
 
 ## Desenvolvimento
 

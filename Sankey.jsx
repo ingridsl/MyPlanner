@@ -1,75 +1,116 @@
 import React,{useState} from 'react'
+import {areas} from './study.mjs'
+import {diagram} from './similarity.mjs'
 
-const color=p=>p===null?'#b8afbc':p<40?'#e788a4':p<75?'#e4ae41':'#50b89c'
-const label=e=>e.title+' · '+(e.day?e.day.split('-').reverse().join('/'):'Externo')
-const short=s=>s.length>23?s.slice(0,22)+'…':s
+const color=e=>e.past?'#608adc':e.percent<40?'#df7494':e.percent<75?'#d89b28':'#30a988'
+const describe=n=>n.exam.past?n.exam.title:[n.exam.title,areas[n.index],n.topic].filter(Boolean).join(' · ')
+const lines=text=>text.match(/.{1,30}(?:\s|$)|.{1,30}/gu)||[text]
 
-// Separate columns let a contest participate on either side without circular links.
-function column(rows,side,height){
-  const nodes=new Map()
-  for(const row of rows){
-    const exam=row[side]
-    if(!nodes.has(exam.id)) nodes.set(exam.id,{exam,links:[],size:0})
-    const node=nodes.get(exam.id)
-    node.links.push(row)
-    node.size+=row.width+3
-  }
-  const group=[...nodes.values()]
-  const gap=(height-group.reduce((sum,n)=>sum+Math.max(n.size,40),0))/group.length
-  let top=0
-  for(const node of group){
-    const space=Math.max(node.size,40)+gap
-    node.center=top+space/2
-    let y=node.center-node.size/2
-    for(const link of node.links){
-      link[side+'Y']=y+link.width/2+1.5
-      y+=link.width+3
+function layout(exams,overview){
+  const {groups,links}=diagram(exams,overview)
+  const heights=[4,4]
+  const placed=new Map()
+  for(const g of groups){
+    const neighbors=[0,0]
+    g.nodes=g.sections.flatMap(section=>[...section.values()])
+    for(const n of g.nodes){
+      for(const edge of n.edges){
+        const other=placed.get((edge.a===n?edge.b:edge.a).exam.id)
+        if(other!=null) neighbors[other]++
+      }
     }
-    top+=space
+    // Prefer placing linked contests across from each other, then balance column heights.
+    g.side=neighbors[0]===neighbors[1]?Number(heights[0]>heights[1]):Number(neighbors[0]>neighbors[1])
+    placed.set(g.exam.id,g.side)
+    g.top=heights[g.side]
+    g.title=g.exam.past?[]:lines(g.exam.title)
+    let y=g.top+(g.exam.past?6:36+g.title.length*17)
+    for(const n of g.nodes){
+      n.side=g.side
+      n.lines=lines(g.exam.past?'✓ Aprendizado passado':n.topic||areas[n.index])
+      const size=n.edges.reduce((sum,e)=>sum+e.width+3,0)
+      n.height=Math.max(n.lines.length*16+10,size+6,n.topic?28:32)
+      n.y=y+n.height/2
+      let offset=n.y-size/2
+      for(const edge of n.edges){
+        edge[edge.a===n?'start':'end']=offset+edge.width/2+1.5
+        offset+=edge.width+3
+      }
+      y+=n.height+2
+    }
+    g.height=y+6-g.top
+    heights[g.side]=y+20
   }
-  return group
+  const height=Math.max(...heights,links.length*32+12)
+  const positions=[0,0,0]
+  links.sort((a,b)=>a.start+a.end-b.start-b.end)
+  links.forEach((edge,i)=>{
+    const lane=edge.a.side!==edge.b.side?1:edge.a.side*2
+    edge.x=[373,500,627][lane]
+    edge.y=Math.max(positions[lane]+30,Math.min((edge.start+edge.end)/2,height-20-(links.length-i-1)*30))
+    positions[lane]=edge.y
+  })
+  return {groups,links,height}
 }
 
-export default function Sankey({pairs,active,select}){
-  const [hover,setHover]=useState(null)
-  if(!pairs.length) return null
-  const height=pairs.length*59+20
-  const rows=pairs.map((p,i)=>({...p,y:40+i*59,width:p.percent?Math.max(1,p.percent*.32):2}))
-  const left=column(rows,'left',height),right=column(rows,'right',height)
-  const focus=hover||active
-  function labels(nodes,x,dir){
-    return nodes.map(({exam,center,size,links})=><g key={exam.id} transform={'translate('+x+' '+center+')'}>
-      <title>{label(exam)}</title>
-      <rect x="-5" y={-Math.max(32,size)/2} width="10" height={Math.max(32,size)} rx="5"
-        fill={links.some(l=>l.key===focus)?'var(--deep)':'var(--line)'}/>
-      <g textAnchor={dir<0?'end':'start'}>
-        <text x={dir*14} y="-3">{short(exam.title)}</text>
-        <text className="flowDate" x={dir*14} y="14">{exam.day?exam.day.split('-').reverse().join('/'):'Externo'}</text>
-      </g>
-    </g>)
+function arm(node,y,edge){
+  const x=node.side?720:280
+  const dir=node.side?-1:1
+  return 'M'+x+' '+y+' C'+(x+dir*68)+' '+y+' '+(edge.x-dir*70)+' '+edge.y+' '+edge.x+' '+edge.y
+}
+
+function action(label,click){
+  return {role:'button',tabIndex:0,'aria-label':label,onClick:click,
+    onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}}}
+}
+
+export default function Sankey({exams,overview,first,pick,edit}){
+  const [hover,setHover]=useState('')
+  const {groups,links,height}=layout(exams,overview)
+  const focus=hover||first?.key
+  const lit=e=>[e.key,e.a.key,e.b.key].includes(focus)
+  function highlight(key){
+    return {onMouseEnter:()=>setHover(key),onMouseLeave:()=>setHover(''),
+      onFocus:()=>setHover(key),onBlur:()=>setHover('')}
   }
   return <div className="flowScroll">
-    <svg className="sankey" viewBox={'0 0 940 '+height} aria-label="Semelhança entre concursos" role="group">
-      {rows.map(r=>{
-        const text=r.percent===null?'Sem dados':r.percent+'%'
-        const description=label(r.left)+' ↔ '+label(r.right)+' · '+text
-        const path='M220 '+r.leftY+' C330 '+r.leftY+' 336 '+r.y+' 430 '+r.y+
-          ' H510 C604 '+r.y+' 610 '+r.rightY+' 720 '+r.rightY
-        return <g key={r.key} role="button" tabIndex="0" aria-label={description}
-          aria-pressed={active===r.key} onClick={()=>select(r.key)}
-          onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();select(r.key)}}}
-          onMouseEnter={()=>setHover(r.key)} onMouseLeave={()=>setHover(null)}
-          onFocus={()=>setHover(r.key)} onBlur={()=>setHover(null)}>
+    <svg className="sankey" viewBox={'0 0 1000 '+height} role="group" aria-label="Equivalências manuais">
+      {links.map(e=>{
+        const description=describe(e.a)+' ↔ '+describe(e.b)+(e.past?'':' · '+e.percent+'%')
+        const d=arm(e.a,e.start,e)+' '+arm(e.b,e.end,e)
+        return <g key={e.key} {...action(description,()=>edit(e))} {...highlight(e.key)}>
           <title>{description}</title>
-          <path d={path} stroke="transparent" strokeWidth="32" fill="none"/>
-          <path d={path} fill="none" stroke={color(r.percent)} strokeWidth={r.width}
-            strokeDasharray={r.percent?undefined:'5 4'} opacity={!focus||r.key===focus?0.88:0.28}/>
-          <rect x="426" y={r.y-15} width="88" height="30" rx="14" fill="white"
-            stroke={color(r.percent)} strokeWidth={focus===r.key?3:1.5}/>
-          <text x="470" y={r.y+5} textAnchor="middle">{text}</text>
+          <path d={d} stroke="transparent" strokeWidth="18" fill="none"/>
+          <path d={d} stroke={color(e)} strokeWidth={e.width} strokeDasharray={e.percent===0?'4 4':undefined}
+            fill="none" opacity={!focus||lit(e)?0.82:0.14}/>
         </g>
       })}
-      {labels(left,215,-1)}{labels(right,725,1)}
+      {links.map(e=><g key={e.key} transform={'translate('+e.x+' '+e.y+')'} className="flowPercent"
+        onClick={()=>edit(e)} {...highlight(e.key)}>
+        <title>{describe(e.a)} ↔ {describe(e.b)}</title>
+        <rect x="-28" y="-12" width="56" height="24" rx="12" fill="white" stroke={color(e)} strokeWidth={lit(e)?3:1.6}/>
+        <text y="5" textAnchor="middle">{e.past?'Já vi':e.percent+'%'}</text>
+      </g>)}
+      {groups.map(g=><g key={g.exam.id} transform={'translate('+(g.side?720:0)+' 0)'}>
+        <rect y={g.top} width="280" height={g.height} rx="14" fill="var(--paper)"/>
+        {g.title.map((line,i)=><text key={i} x="14" y={g.top+21+i*17} fill="var(--deep)">{line}</text>)}
+        {!g.exam.past&&<text className="flowDate" x="14" y={g.top+20+g.title.length*17}>
+          {g.exam.day?g.exam.day.split('-').reverse().join('/'):'Concurso externo'}
+        </text>}
+        {g.nodes.map(n=>{
+          const active=first?.key===n.key||hover===n.key||n.edges.some(lit)
+          return <g key={n.key} transform={'translate(0 '+n.y+')'} className="flowNode"
+            {...action(describe(n),()=>pick(n))} aria-pressed={first?.key===n.key} {...highlight(n.key)}>
+            <rect x="5" y={-n.height/2} width="270" height={n.height} rx="8"
+              fill={active?'var(--wash)':g.exam.past?'#dceaff':n.topic?'white':'var(--light)'}/>
+            {n.edges.some(e=>e.past)&&!g.exam.past&&<text x="8" y="5" fill="#315fa8">✓</text>}
+            <rect x={g.side?0:273} y={-n.height/2+2} width="7" height={n.height-4} rx="3"
+              fill={active?'var(--deep)':n.edges.length?'var(--line)':'var(--edge)'}/>
+            {n.lines.map((line,i)=><text key={i} x={n.topic?25:14} y={5+16*(i-(n.lines.length-1)/2)}
+              fontWeight={n.topic?600:800} fontSize={n.topic?13:14}>{line}</text>)}
+          </g>
+        })}
+      </g>)}
     </svg>
   </div>
 }

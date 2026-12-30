@@ -2,11 +2,11 @@ import React,{useState} from 'react'
 import {areas,initial,topicsFor} from './study.mjs'
 
 import {useStudySave} from './Study'
-import {comparisons,manualLinks} from './similarity.mjs'
+import {manualLinks} from './similarity.mjs'
 import Sankey from './Sankey'
 
 const label=e=>e.title+' · '+e.day.split('-').reverse().join('/')
-const blank={source:0,target:0,external:'',fromTopic:'',toTopic:'',percent:50}
+const blank={source:0,target:0,external:'',fromTopic:'',toTopic:'',percent:''}
 
 function Side({exam,index,topic,onIndex,onTopic,external}){
   const data=exam?.study||initial
@@ -31,10 +31,12 @@ function Similarity({value}){
   return <span className={'badge '+(value<40?'low':value<75?'near':'high')}>{value}% de semelhança</span>
 }
 
-function Editor({exam,target,index,setEvents,close}){
+function Editor({exam,target,index,setEvents,close,seed}){
   const {data,persist,message,busy}=useStudySave(exam,setEvents)
   const links=data.links||[]
-  const [draft,set]=useState(()=>({...blank,...links[index],id:target?.id??null}))
+  const [draft,set]=useState(()=>({...blank,...seed,...links[index],id:target?.id??null}))
+  const dialog=React.useRef(null)
+  React.useEffect(()=>{dialog.current.showModal()},[])
   const patch=p=>set({...draft,...p})
   async function submit(e){
     e.preventDefault()
@@ -47,9 +49,9 @@ function Editor({exam,target,index,setEvents,close}){
   async function remove(){
     if(confirm('Excluir esta conexão?')&&await persist({links:links.filter((_,i)=>i!==index)})) close()
   }
-  return <form className="linkEditor" onSubmit={submit}>
+  return <dialog ref={dialog} className="linkDialog" onCancel={close}><form className="linkEditor" onSubmit={submit}>
     <fieldset disabled={busy}>
-      <h3>{index==null?'Nova conexão':'Editar conexão'}</h3>
+      <div className="studyHeading"><h3>{index==null?'Nova conexão':'Editar conexão'}</h3><button type="button" onClick={close} aria-label="Fechar conexão">✕</button></div>
       {!target&&<label>Nome do concurso externo<input required pattern=".*\S.*" maxLength={120} value={draft.external} onChange={e=>patch({external:e.target.value})}/></label>}
       <div className="comparison">
         <Side exam={exam} index={draft.source} topic={draft.fromTopic} onIndex={source=>patch({source,fromTopic:''})} onTopic={fromTopic=>patch({fromTopic})}/>
@@ -58,62 +60,118 @@ function Editor({exam,target,index,setEvents,close}){
       <div className="studyActions">
         <label>Semelhança (%)<input required type="number" min="0" max="100" value={draft.percent}
           onChange={e=>patch({percent:e.target.value===''?'':Number(e.target.value)})}/></label>
-        <Similarity value={draft.percent}/>
+        {draft.percent!==''&&<Similarity value={draft.percent}/>}
         {index!=null&&<button type="button" onClick={remove}>Excluir conexão</button>}
         <button type="button" onClick={close}>Cancelar</button>
         <button className="primary">Salvar conexão</button>
       </div>
       {message&&<p role="alert">{message}</p>}
     </fieldset>
-  </form>
+  </form></dialog>
 }
 
+const endpoint=n=>n.exam.past?n.exam.title:[n.exam.title,areas[n.index],n.topic].filter(Boolean).join(' · ')
+function PastEditor({exam,item,setEvents,close}){
+  const {data,persist,busy,message}=useStudySave(exam,setEvents)
+  const dialog=React.useRef(null)
+  React.useEffect(()=>{dialog.current.showModal()},[])
+  const entries=data.pastTopics||[]
+  const others=entries.filter(t=>t.area!==item.index||t.topic!==item.topic)
+  const marked=others.length!==entries.length
+  async function submit(){
+    const pastTopics=marked?others:[...entries,{area:item.index,topic:item.topic}]
+    if(await persist({pastTopics})) close()
+  }
+  return <dialog ref={dialog} onCancel={close}>
+    <h2>Aprendizado passado</h2>
+    <p>{endpoint(item)}</p>
+    <div className="studyActions">
+      <button disabled={busy} onClick={close}>Cancelar</button>
+      <button disabled={busy} className="primary" onClick={submit}>{marked?'Remover marcação':'Já estudei este conteúdo'}</button>
+    </div>
+    {message&&<p role="alert">{message}</p>}
+  </dialog>
+}
+const matches=(exam,area,topic,n)=>exam.id===n.exam.id&&area===n.index&&topic===n.topic
+
 export default function Compare({exams,setEvents}){
-  const [area,filter]=useState(-1)
-  const [selected,select]=useState('')
+  const [overview,toggle]=useState(false)
+  const [first,select]=useState(null)
   const [editing,edit]=useState(null)
-  const pairs=comparisons(exams,area)
+  const [hint,inform]=useState('')
   const manual=manualLinks(exams)
-  const active=pairs.find(p=>p.key===selected)||pairs[0]
   const source=exams.find(e=>e.id===editing?.left.id)
   const target=exams.find(e=>e.id===editing?.right?.id)
-  const editor=source&&<Editor key={editing.key} exam={source} target={target} index={editing.index}
-    setEvents={setEvents} close={()=>edit(null)}/>
+  function clear(){
+    select(null)
+    inform('')
+  }
+  function open(pair){
+    clear()
+    edit(pair.past?{left:pair.a.exam,pastItem:pair.a}:pair)
+  }
+  function pick(n){
+    if(first?.key===n.key) return clear()
+    if(!first){select(n);return}
+    if(first.exam.past||n.exam.past){
+      const item=first.exam.past?n:first
+      if(!item.exam.day||!item.topic){
+        select(first.exam.past?first:n)
+        inform('Escolha um conteúdo específico de uma prova cadastrada.')
+        return
+      }
+      open({left:item.exam,pastItem:item})
+      return
+    }
+    if(first.exam.id===n.exam.id||(!first.exam.day&&!n.exam.day)){
+      inform('Escolha um item de outra prova. Pelo menos uma das provas deve estar cadastrada.')
+      return
+    }
+    const [a,b]=first.exam.day?[first,n]:[n,first]
+    function same(p,x,y){
+      return matches(p.left,p.link.source,p.link.fromTopic,x)&&matches(p.right,p.link.target,p.link.toTopic,y)
+    }
+    const existing=manual.find(p=>same(p,a,b)||same(p,b,a))
+    open(existing||{left:a.exam,right:b.exam,seed:{source:a.index,fromTopic:a.topic,
+      target:b.index,toTopic:b.topic,external:b.exam.title}})
+  }
   return <section className="study card similarity" aria-label="Semelhança entre concursos">
     <div className="studyHeading"><h2>Semelhança entre concursos</h2>
-      <select aria-label="Área da comparação" value={area} onChange={e=>filter(Number(e.target.value))}>
-        <option value="-1">Todas as áreas</option>
-        {areas.map((name,i)=><option key={name} value={i}>{name}</option>)}
-      </select>
+      <div className="flowModes">{['Todos os conteúdos','Só áreas'].map((name,i)=>
+        <button key={name} aria-pressed={overview===!!i} onClick={()=>{toggle(!!i);clear()}}>{name}</button>)}</div>
     </div>
-    {pairs.length ? <>
-      <p>Cada faixa compara duas provas. Quanto mais larga, mais conteúdos em comum. Clique na faixa para ver os detalhes.</p>
+    {!exams.length?<p>Cadastre uma prova para começar a conectar conteúdos.</p>:<>
+      <p>Clique em dois itens de provas diferentes e informe a semelhança. Para editar uma conexão, clique na faixa ou no percentual.</p>
       <div className="flowLegend">
         <span className="badge low">0 a 39%</span><span className="badge near">40 a 74%</span>
-        <span className="badge high">75 a 100%</span><small>Sem dados quando falta uma lista</small>
+        <span className="badge high">75 a 100%</span>
+        {!overview&&<span className="badge pastBadge">✓ Aprendizado passado</span>}
+        <small>Sem faixa = sem avaliação</small>
       </div>
-      <Sankey pairs={pairs} active={selected} select={select}/>
-      <div className="pairInfo">
-        <strong>{label(active.left)} ↔ {label(active.right)}</strong>
-        {active.percent===null?<p>Adicione conteúdos às duas provas em Regras e conteúdos ou nos simulados.</p>:
-          <p>{active.percent}% · {active.common.length} de {active.union} conteúdos distintos em comum{active.common.length?' — '+active.common.join(', '):''}</p>}
-        <button className="today" onClick={()=>edit(active)}>Conectar áreas ou conteúdos</button>
-      </div>
-      {source&&editing.key===active.key&&editor}
-      <small>O cálculo divide os conteúdos em comum pelo total de conteúdos distintos das duas provas. Nomes iguais contam uma vez, mesmo com diferenças de acentuação ou maiúsculas.</small>
-    </> : <p>Cadastre pelo menos duas provas para comparar os conteúdos automaticamente.</p>}
-    {exams.length>0&&<>
-      <h3>Conexões manuais</h3>
-      <p>As estimativas por área ou conteúdo ficam separadas do cálculo automático. Para registrar uma prova externa, use o botão do concurso relacionado.</p>
-      <div className="chips">{exams.map(e=><button key={e.id} onClick={()=>edit({left:e,key:'ext-'+e.id})}>+ Externo · {label(e)}</button>)}</div>
-      {source&&editing.key.startsWith('ext-')&&editor}
-      <Sankey pairs={manual} active={manual.some(p=>p.key===selected)?selected:''} select={select}/>
-      {manual.map(p=><div key={p.key} className={'connection'+(p.key===selected?' highlighted':'')}>
-        <Similarity value={p.percent}/>
-        <div>{label(p.left)} · {areas[p.link.source]} {p.link.fromTopic} ↔ {p.right.day?label(p.right):p.right.title+' (externo)'} · {areas[p.link.target]} {p.link.toTopic}</div>
-        <button onClick={()=>edit(p)}>Editar conexão</button>
-        {editing?.key===p.key&&editor}
-      </div>)}
+      {!overview&&<p>Já estudou um conteúdo? Clique nele e escolha <b>Aprendizado passado</b>. A marcação azul não exige outra prova nem percentual.</p>}
+      {overview&&<p>Esta visão mostra apenas as equivalências registradas entre áreas inteiras.</p>}
+      {first&&<div className="flowChoice" role="status">
+        <strong>{endpoint(first)}</strong>
+        <span>{hint||(first.exam.past?'Escolha um conteúdo que já estudou.':'Escolha o outro item.')}</span>
+        {first.exam.day&&first.topic&&<button className="pastBadge" onClick={()=>open({left:first.exam,pastItem:first})}>
+          {first.edges.some(e=>e.past)?'Rever aprendizado passado':'Aprendizado passado'}
+        </button>}
+        {first.exam.day&&<button className="today" onClick={()=>open({left:first.exam,seed:{source:first.index,fromTopic:first.topic}})}>+ Concurso externo</button>}
+        <button onClick={clear}>Cancelar</button>
+      </div>}
+      <Sankey exams={exams} overview={overview} first={first} pick={pick} edit={open}/>
+      <small>Para vincular uma prova não cadastrada, clique em um item e depois em “+ Concurso externo”.</small>
+      {!!manual.length&&<details>
+        <summary>Conexões registradas ({manual.length})</summary>
+        {manual.map(p=><div key={p.key} className="connection">
+          <Similarity value={p.percent}/>
+          <div>{label(p.left)} · {areas[p.link.source]} {p.link.fromTopic} ↔ {p.right.day?label(p.right):p.right.title+' (externo)'} · {areas[p.link.target]} {p.link.toTopic}</div>
+          <button onClick={()=>open(p)}>Editar conexão</button>
+        </div>)}
+      </details>}
+      {source&&editing.pastItem&&<PastEditor exam={source} item={editing.pastItem} setEvents={setEvents} close={()=>edit(null)}/>}
+      {source&&!editing.pastItem&&<Editor exam={source} target={target} index={editing.index} seed={editing.seed}
+        setEvents={setEvents} close={()=>edit(null)}/>}
     </>}
   </section>
 }

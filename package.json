@@ -10,7 +10,7 @@
     "playwright-core": "^1.50.1"
   },
   "scripts": {
-    "build": "esbuild app.jsx --bundle --minify --loader:.woff2=file --loader:.woff=file --outdir=public/build",
+    "build": "esbuild app.jsx --bundle --format=esm --splitting --minify --loader:.woff2=file --loader:.woff=file --outdir=public/build",
     "start": "npm run build && python planner.py --open"
   }
 }
