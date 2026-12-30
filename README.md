@@ -68,6 +68,10 @@ conteúdos de um simulado anterior da mesma prova.
 Na página **Concursos**, o diagrama Sankey mostra os conteúdos das regras e
 dos simulados, agrupados por prova e área. Cada faixa corresponde a uma
 equivalência informada por você. Nomes iguais não criam conexões.
+Nas comparações direcionais, cada conteúdo de origem exibe a soma das suas
+equivalências registradas, limitada a 100%. Desmarque **Mostrar sem
+equivalência** para ocultar essas faixas e o nó correspondente, sem alterar
+os dados ou os percentuais.
 
 Clique em dois itens de provas diferentes, informe o percentual e salve.
 Para registrar uma prova não cadastrada, escolha o primeiro item e clique em
@@ -75,6 +79,13 @@ Para registrar uma prova não cadastrada, escolha o primeiro item e clique em
 **Por área** agrupa as conexões entre conteúdos e áreas inteiras. O número
 na faixa é a quantidade de conexões salvas. Clique nele para consultar
 os percentuais originais ou editar uma conexão.
+
+**Cobertura** mostra, em cada sentido, a média geral e a média por área.
+Abra um conteúdo para ver as conexões e seus percentuais. Cada conteúdo de
+origem tem o mesmo peso; suas parcelas são somadas até 100%, supondo que não
+se sobrepõem. A média geral inclui todos os conteúdos, não a média das áreas.
+A visualização usa as conexões salvas para comparações com catálogo importado;
+conexões de área inteira e aprendizado passado não entram no cálculo.
 
 **Referência CSV** mostra as seis direções do arquivo fornecido
 `equivalencia_ANPD_BACEN_DPDF_sankey.csv`, com as justificativas e parcelas

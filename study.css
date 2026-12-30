@@ -59,8 +59,10 @@
 .sankey{display:block;width:100%;min-width:780px;max-width:1120px;margin:auto;font:800 14px Nunito,sans-serif;fill:var(--ink)}
 .sankey [role=button],.flowPercent{cursor:pointer}
 .sankey .flowDate{font-size:12px;fill:var(--soft)}
+.sankey .flowCoverage{font-size:12px}
 .flowLegend{display:flex;align-items:center;flex-wrap:wrap}
 .pastBadge{background:#dceaff;color:#315fa8}
+.missingBadge{background:#eeeaf2;color:#62586c}
 .study .pastToggle{flex:none;gap:6px;margin:5px}
 .pastToggle input{accent-color:#315fa8}
 .flowChoice,.flowModes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -91,9 +93,22 @@
 .bar{height:12px;background:var(--edge);border-radius:12px;overflow:hidden}
 .bar span{display:block;height:100%;background:var(--main);border-radius:inherit}
 .coverage .allocation{font-size:14px;background:white;padding:12px}
+.coverageArea{margin:12px 0;padding:14px;background:var(--paper);border-radius:14px}
+.coverageArea summary,.coverageTopic summary{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(60px,25%) 55px;align-items:center;gap:10px;cursor:pointer;padding-left:20px}
+.coverageArea summary:before,.coverageTopic summary:before{content:'+';position:absolute;left:0;top:0;color:var(--deep)}
+.coverageArea[open]>summary:before,.coverageTopic[open]>summary:before{content:'−'}
+.coverageArea summary strong,.coverageTopic summary strong{text-align:right;color:var(--deep)}
+.coverageArea progress{width:100%;height:12px;accent-color:var(--main)}
+.coverageArea>small{display:block;color:var(--soft);margin-top:5px}
+.coverageTopic{border-top:1px solid var(--edge);margin-top:10px;padding-top:10px}
+.coverageTopic summary{font-size:14px}
+.coverageDetails{padding:0 10px;font-size:14px}
+.coverageDetails small{display:block;color:var(--soft)}
 @media(max-width:600px){
  .coverage summary{grid-template-columns:minmax(0,1fr) 48px}
  .coverage .bar{grid-area:2/1/3/3}
+ .coverageArea summary,.coverageTopic summary{grid-template-columns:minmax(0,1fr) 55px;gap:5px}
+ .coverageArea progress{grid-column:1/-1;grid-row:2}
  .allocation{gap:5px;flex-wrap:wrap}
 }
 .chips,.taskLine,.taskLine label{display:flex;align-items:center;gap:8px}

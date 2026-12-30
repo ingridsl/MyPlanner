@@ -284,6 +284,72 @@ const assert = require('node:assert/strict')
     await click('Voltar à agenda')
     await page.locator('.calendar').waitFor()
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=1440))
+
+    const rules={board:'',kind:'ABCDE',penalty:false,extra:false,
+      areas:[0,1,2].map(()=>({weight:1,topics:[]}))}
+    const basicTopic='WWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWWW'
+    const study={rules,goal:0,deadline:'',log:{},mocks:[],pastTopics:[],
+      csvTopics:{[basicTopic]:0,A:2,B:2},csvDirections:[{id:102,missing:[
+        {topic:'A',percent:45,reason:'Não mapeado'},
+        {topic:'B',percent:100,reason:'Não mapeado'}
+      ]}],
+      links:[
+        {id:102,fromTopic:basicTopic,toTopic:'X',source:0,target:0,percent:100},
+        {id:102,fromTopic:'A',toTopic:'X',source:2,target:2,percent:45},
+        {id:102,fromTopic:'A',toTopic:'Y',source:2,target:2,percent:10}
+      ]}
+    const reverse={...study,csvTopics:{X:2},csvDirections:[{id:101,missing:[]}],links:[]}
+    await page.route('**/api/events',route=>route.fulfill({json:[
+      {id:101,day:'2027-01-15',time:'00:00',title:'Origem',category:'Concurso',study},
+      {id:102,day:'2027-02-10',time:'00:00',title:'Destino',category:'Concurso',study:reverse}
+    ]}))
+    await page.goto('http://127.0.0.1:'+port+'/#concursos')
+    await page.reload()
+    const graph=page.locator('.sankey')
+    const sourceA=graph.getByRole('button',{name:'Origem · Específicos · A · 55% de cobertura',exact:true})
+    await sourceA.waitFor()
+    const sourceB=graph.getByRole('button',{name:'Origem · Específicos · B · 0% de cobertura',exact:true})
+    const basic=graph.getByRole('button',{name:'Origem · Básicos · '+basicTopic+' · 100% de cobertura',exact:true})
+    await sourceB.waitFor()
+    await page.evaluate(()=>document.fonts.ready)
+    assert.equal(await sourceA.locator('.flowCoverage').getAttribute('class'),'flowCoverage near')
+    assert.equal(await sourceB.locator('.flowCoverage').getAttribute('class'),'flowCoverage low')
+    assert.equal(await basic.locator('.flowCoverage').getAttribute('class'),'flowCoverage high')
+    assert(await basic.evaluate(node=>{
+      const badge=node.querySelector('.flowCoverage rect')
+      const badgeLeft=badge.getBBox().x+246
+      return [...node.querySelectorAll(':scope > text')].every(text=>{
+        const box=text.getBBox()
+        return box.x+box.width<badgeLeft
+      })
+    }))
+    await graph.getByText('Sem equivalência',{exact:true}).waitFor()
+    const showMissing=page.getByLabel('Mostrar sem equivalência')
+    await showMissing.uncheck()
+    assert.equal(await graph.getByText('Sem equivalência',{exact:true}).count(),0)
+    await sourceA.waitFor()
+    await graph.getByRole('button',{name:/Origem · Específicos · A ↔ Destino · Específicos · X · 45%/}).waitFor()
+    await page.reload()
+    await sourceA.waitFor()
+    assert.equal(await showMissing.isChecked(),false)
+    assert.equal(await graph.getByText('Sem equivalência',{exact:true}).count(),0)
+    await showMissing.check()
+    await graph.getByText('Sem equivalência',{exact:true}).waitFor()
+    await page.getByRole('button',{name:'Cobertura',exact:true}).click()
+    const coverage=page.locator('.coverageView')
+    await coverage.getByText('51,7% de cobertura geral').waitFor()
+    const specific=coverage.locator('.coverageArea').filter({hasText:'Específicos'})
+    assert.equal(await specific.locator('summary').first().innerText().then(t=>t.includes('27,5%')),true)
+    const topic=specific.locator('.coverageTopic').filter({has:page.getByText('A',{exact:true})})
+    await topic.locator('summary').click()
+    await topic.getByText('45%',{exact:true}).first().waitFor()
+    await topic.getByText('10%',{exact:true}).waitFor()
+    assert.equal(await topic.getByText('45%',{exact:true}).count(),2)
+    await topic.getByText('Sem cobertura por conexões registradas').waitFor()
+    await page.setViewportSize({width:360,height:800})
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=360))
+    await coverage.getByRole('button',{name:'⇄ Inverter sentido'}).click()
+    await coverage.getByText('0% de cobertura geral').waitFor()
     console.log('OK')
   }finally{server.kill();await browser?.close()}
 })()

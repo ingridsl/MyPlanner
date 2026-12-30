@@ -127,11 +127,44 @@ function Breakdown({bundle,open,close}){
   </dialog>
 }
 
+function Coverage({directions,direction,setRoute}){
+  if(!directions.length) return <p>Não há comparações com catálogo de conteúdos para mostrar.</p>
+  const selected=direction||directions[0]
+  const reverse=directions.find(d=>d.left===selected.right&&d.right===selected.left)
+  return <div className="coverageView">
+    <div className="studyHeading routePicker">
+      <select aria-label="Sentido da cobertura" value={selected.key} onChange={e=>setRoute(e.target.value)}>
+        {directions.map(d=><option key={d.key} value={d.key}>{d.left.title} → {d.right.title}</option>)}
+      </select>
+      {reverse&&<button className="today" onClick={()=>setRoute(reverse.key)}>⇄ Inverter sentido</button>}
+      <b>{pct(selected.coverage)} de cobertura geral</b>
+    </div>
+    <p>Quanto dos conteúdos de {selected.left.title} está associado a conteúdos de {selected.right.title}.</p>
+    <p>Cada conteúdo de origem tem o mesmo peso. A cobertura de cada área é a média dos seus conteúdos; a geral é a média de todos os conteúdos, não das áreas. Clique nas áreas e nos conteúdos para ver os detalhes.</p>
+    {selected.sections.map(section=><details className="coverageArea" key={section.index} open>
+      <summary><b>{section.name}</b><progress max="100" value={section.coverage} aria-label={'Cobertura de '+section.name}/><strong>{pct(section.coverage)}</strong></summary>
+      <small>{section.topics.length} {section.topics.length===1?'conteúdo':'conteúdos'} · média da área</small>
+      {section.topics.map(topic=><details className="coverageTopic" key={topic.name}>
+        <summary><span>{topic.name}</span><progress max="100" value={topic.coverage} aria-label={'Cobertura de '+topic.name}/><strong>{pct(topic.coverage)}</strong></summary>
+        <div className="coverageDetails">
+          {topic.links.map((link,index)=><div className="allocation" key={index}>
+            <b>{pct(link.percent)}</b><div>{link.toTopic}{link.reason&&<small>{link.reason}</small>}</div>
+          </div>)}
+          <div className="allocation"><b>{pct(100-topic.coverage)}</b><div>Sem cobertura por conexões registradas</div></div>
+          {topic.total>100&&<small>A soma das conexões é {pct(topic.total)}; a cobertura é limitada a 100%.</small>}
+        </div>
+      </details>)}
+    </details>)}
+    <small>As parcelas são somadas supondo que não se sobrepõem, até o limite de 100% por conteúdo. Aprendizado passado e conexões de área inteira não entram no cálculo.</small>
+  </div>
+}
+
 export default function Compare({exams,setEvents}){
   const [mode,toggle]=useState(0)
   const overview=mode===1
   const [bundle,show]=useState(null)
   const [showPast,setShowPast]=useState(()=>localStorage.getItem('planner.showPast')!=='false')
+  const [showUnmatched,setShowUnmatched]=useState(()=>localStorage.getItem('planner.showMissing')!=='false')
   const [first,select]=useState(null)
   const [editing,edit]=useState(null)
   const [hint,inform]=useState('')
@@ -186,10 +219,10 @@ export default function Compare({exams,setEvents}){
   }
   return <section className="study card similarity" aria-label="Semelhança entre concursos">
     <div className="studyHeading"><h2>Semelhança entre concursos</h2>
-      <div className="flowModes">{['Sankey','Por área','Referência CSV','Cordas'].map((name,i)=>
+      <div className="flowModes">{['Sankey','Por área','Referência CSV','Cordas','Cobertura'].map((name,i)=>
         <button key={name} aria-pressed={mode===i} onClick={()=>{toggle(i);clear()}}>{name}</button>)}</div>
     </div>
-    {mode===2?<CsvReference manual={all}/>:mode===3?<Chord directions={directions} go={go}/>:!exams.length?<p>Cadastre uma prova para começar a conectar conteúdos.</p>:<>
+    {mode===2?<CsvReference manual={all}/>:mode===3?<Chord directions={directions} go={go}/>:mode===4?<Coverage directions={directions} direction={direction} setRoute={setRoute}/>:!exams.length?<p>Cadastre uma prova para começar a conectar conteúdos.</p>:<>
       {!!directions.length&&<div className="studyHeading routePicker">
         <select aria-label="Sentido da comparação" value={direction?.key||'other'} onChange={e=>{setRoute(e.target.value);clear()}}>
           {directions.map(d=><option key={d.key} value={d.key}>{d.left.title} → {d.right.title}</option>)}
@@ -213,8 +246,17 @@ export default function Compare({exams,setEvents}){
           }}/>
           Mostrar aprendizado passado
         </label>}
-        <small>{direction?'Cinza · Sem equivalência':'Sem faixa = sem avaliação'}</small>
+        {direction&&<label className="badge missingBadge toggle pastToggle">
+          <input type="checkbox" checked={showUnmatched} onChange={e=>{
+            clear()
+            setShowUnmatched(e.target.checked)
+            localStorage.setItem('planner.showMissing',String(e.target.checked))
+          }}/>
+          Mostrar sem equivalência
+        </label>}
+        <small>{direction?(showUnmatched?'Cinza · Sem equivalência':'Sem equivalência oculta'):'Sem faixa = sem avaliação'}</small>
       </div>}
+      {!overview&&direction&&<p>No conteúdo de origem, o percentual indica a soma das equivalências registradas, limitada a 100%.</p>}
       {!overview&&showPast&&<p>Já estudou um conteúdo? Clique nele e escolha <b>Aprendizado passado</b>. O percentual na faixa azul indica sua confiança nesse conteúdo.</p>}
       {bundle&&<Breakdown bundle={bundle} open={open} close={()=>show(null)}/>}
       {missing&&<dialog className="linkDialog" ref={d=>{if(d&&!d.open)d.showModal()}} onCancel={()=>showMissing(null)}>
@@ -231,7 +273,7 @@ export default function Compare({exams,setEvents}){
         {first.exam.day&&!direction&&<button className="today" onClick={()=>open({left:first.exam,seed:{source:first.index,fromTopic:first.topic}})}>+ Concurso externo</button>}
         <button onClick={clear}>Cancelar</button>
       </div>}
-      <Sankey key={direction?.key} exams={exams} overview={overview} showPast={showPast} first={first} pick={pick} edit={open} direction={direction}/>
+      <Sankey key={direction?.key} exams={exams} overview={overview} showPast={showPast} showMissing={showUnmatched} first={first} pick={pick} edit={open} direction={direction}/>
       <small>{direction?'Cada conteúdo de origem tem o mesmo peso. As parcelas sem equivalência não entram na cobertura.':'Para vincular uma prova não cadastrada, clique em um item e depois em “+ Concurso externo”.'}</small>
       {!!manual.length&&<details>
         <summary>Conexões registradas ({manual.length})</summary>

@@ -10,6 +10,27 @@ export function manualLinks(exams){
   })))
 }
 
+export function coverageFor(left,id){
+  const topics=Object.entries(left.study.csvTopics).map(([name,area])=>({
+    name,area,links:[],total:0,coverage:0
+  }))
+  const byName=new Map(topics.map(topic=>[topic.name,topic]))
+  for(const link of left.study.links){
+    const topic=byName.get(link.fromTopic)
+    if(link.id===id&&topic&&link.toTopic){
+      topic.links.push(link)
+      topic.total+=link.percent
+    }
+  }
+  for(const topic of topics) topic.coverage=Math.min(100,topic.total)
+  const average=items=>items.reduce((sum,topic)=>sum+topic.coverage,0)/items.length
+  const sections=areas.map((name,index)=>{
+    const items=topics.filter(topic=>topic.area===index)
+    return {name,index,topics:items,coverage:items.length?average(items):null}
+  }).filter(section=>section.topics.length)
+  return {coverage:topics.length?average(topics):null,sections}
+}
+
 // A topic belongs to exactly one exam and area. Only saved links connect nodes.
 export function directionsFor(exams){
   const directions=[]
@@ -17,14 +38,8 @@ export function directionsFor(exams){
     for(const {id,missing} of left.study?.csvDirections||[]){
       const right=exams.find(e=>e.id===id)
       if(!right) continue
-      const shares=new Map(Object.keys(left.study.csvTopics).map(t=>[t,0]))
-      for(const l of left.study.links){
-        if(l.id===id&&shares.has(l.fromTopic)&&l.toTopic){
-          shares.set(l.fromTopic,shares.get(l.fromTopic)+l.percent)
-        }
-      }
-      const coverage=[...shares.values()].reduce((s,n)=>s+Math.min(100,n),0)/shares.size
-      directions.push({left,right,missing,coverage,key:left.id+'-'+right.id})
+      const {coverage,sections}=coverageFor(left,id)
+      if(coverage!==null) directions.push({left,right,missing,coverage,sections,key:left.id+'-'+right.id})
     }
   }
   return directions
@@ -37,7 +52,7 @@ export function chordPairs(directions){
   })
 }
 
-export function diagram(exams,overview=false,showPast=true,direction=null){
+export function diagram(exams,overview=false,showPast=true,direction=null,showMissing=true){
   const groups=new Map()
   const links=[]
   function group(exam){
@@ -89,7 +104,7 @@ export function diagram(exams,overview=false,showPast=true,direction=null){
     const largest=Math.max(1,...links.map(e=>e.items.length))
     for(const edge of links) edge.width=Math.max(4,38*edge.items.length/largest)
   }
-  if(direction&&!overview){
+  if(direction&&!overview&&showMissing){
     const noMatch={id:'unmatched',title:'Sem equivalência',unmatched:true}
     for(const entry of direction.missing){
       const a=node(direction.left,direction.left.study.csvTopics[entry.topic],entry.topic)

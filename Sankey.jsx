@@ -7,10 +7,13 @@ const badge=e=>e.items?e.items.length:e.past?(e.confidence==null?'Já vi':e.conf
 const linkLabel=e=>describe(e.a)+' ↔ '+describe(e.b)+' · '+badge(e)+
   (e.items?(e.items.length===1?' conexão':' conexões'):e.past&&e.confidence!=null?' de confiança':'')
 const describe=n=>n.exam.past||n.exam.unmatched?n.exam.title:[n.exam.title,areas[n.index],n.topic].filter(Boolean).join(' · ')
-const lines=text=>text.match(/.{1,30}(?:\s|$)|.{1,30}/gu)||[text]
+const lines=(text,limit=30)=>text.match(new RegExp('.{1,'+limit+'}(?:\\s|$)|.{1,'+limit+'}','gu'))||[text]
 
-function layout(exams,overview,showPast,direction){
-  const {groups,links}=diagram(exams,overview,showPast,direction)
+function layout(exams,overview,showPast,direction,showMissing){
+  const {groups,links}=diagram(exams,overview,showPast,direction,showMissing)
+  const coverage=new Map(direction?.sections.flatMap(section=>section.topics.map(topic=>[topic.name,topic.coverage]))||[])
+  const measure=document.createElement('canvas').getContext('2d')
+  measure.font='600 13px Nunito, sans-serif'
   if(overview){
     const linked=g=>g.sections.some(section=>section.get('')?.edges.length)
     groups.sort((a,b)=>Number(linked(b))-Number(linked(a)))
@@ -36,7 +39,9 @@ function layout(exams,overview,showPast,direction){
     let y=g.top+(!g.title.length?6:36+g.title.length*17)
     for(const n of g.nodes){
       n.side=g.side
-      n.lines=lines(g.exam.unmatched?'Sem equivalência':g.exam.past?'✓ Aprendizado passado':n.topic||areas[n.index])
+      n.coverage=!overview&&g.exam===direction?.left&&n.topic?coverage.get(n.topic):undefined
+      n.lines=lines(g.exam.unmatched?'Sem equivalência':g.exam.past?'✓ Aprendizado passado':n.topic||areas[n.index],n.coverage!=null?22:30)
+      n.fitLines=n.coverage!=null?n.lines.map(line=>measure.measureText(line).width>185):[]
       const size=n.edges.reduce((sum,e)=>sum+e.width+3,0)
       n.height=Math.max(n.lines.length*16+10,size+6,n.topic?28:32)
       n.y=y+n.height/2
@@ -73,9 +78,9 @@ function action(label,click){
     onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}}}
 }
 
-export default function Sankey({exams,overview,showPast,first,pick,edit,direction}){
+export default function Sankey({exams,overview,showPast,showMissing,first,pick,edit,direction}){
   const [hover,setHover]=useState('')
-  const {groups,links,height}=layout(exams,overview,showPast,direction)
+  const {groups,links,height}=layout(exams,overview,showPast,direction,showMissing)
   const focus=hover||first?.key
   const lit=e=>[e.key,e.a.key,e.b.key].includes(focus)
   function highlight(key){
@@ -108,15 +113,21 @@ export default function Sankey({exams,overview,showPast,first,pick,edit,directio
         </text>}
         {g.nodes.map(n=>{
           const active=first?.key===n.key||hover===n.key||n.edges.some(lit)
+          const label=describe(n)+(n.coverage!=null?' · '+n.coverage+'% de cobertura':'')
           return <g key={n.key} transform={'translate(0 '+n.y+')'} className="flowNode"
-            {...(g.exam.unmatched?{}:action(describe(n),()=>pick(n)))} aria-pressed={first?.key===n.key} {...highlight(n.key)}>
+            {...(g.exam.unmatched?{}:action(label,()=>pick(n)))} aria-pressed={first?.key===n.key} {...highlight(n.key)}>
             <rect x="5" y={-n.height/2} width="270" height={n.height} rx="8"
               fill={active?'var(--wash)':g.exam.past?'#dceaff':n.topic?'white':'var(--light)'}/>
             {n.edges.some(e=>e.past)&&!g.exam.past&&<text x="8" y="5" fill="#315fa8">✓</text>}
             <rect x={g.side?0:273} y={-n.height/2+2} width="7" height={n.height-4} rx="3"
               fill={active?'var(--deep)':n.edges.length?'var(--line)':'var(--edge)'}/>
             {n.lines.map((line,i)=><text key={i} x={n.topic?25:14} y={5+16*(i-(n.lines.length-1)/2)}
-              fontWeight={n.topic?600:800} fontSize={n.topic?13:14}>{line}</text>)}
+              fontWeight={n.topic?600:800} fontSize={n.topic?13:14}
+              textLength={n.fitLines[i]?185:undefined} lengthAdjust={n.fitLines[i]?'spacingAndGlyphs':undefined}>{line}</text>)}
+            {n.coverage!=null&&<g className={'flowCoverage '+(n.coverage<40?'low':n.coverage<75?'near':'high')} transform="translate(246 0)">
+              <rect x="-25" y="-11" width="50" height="22" rx="11" fill="currentColor" opacity=".16"/>
+              <text y="4" textAnchor="middle" fill="currentColor">{n.coverage}%</text>
+            </g>}
           </g>
         })}
       </g>)}
