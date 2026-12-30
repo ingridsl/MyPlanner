@@ -1,0 +1,49 @@
+.study{margin-top:22px;min-width:0;overflow-wrap:anywhere}
+.study fieldset{padding:0;border:0;margin:0;min-width:0}
+.studyHeading,.daily,.studyActions,.studyTabs,.studyFields,.study .toggle{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+.studyHeading,.daily{justify-content:space-between}
+.studyHeading select{width:min(100%,420px)}
+.studyTabs{gap:6px;border-bottom:1px solid var(--edge);padding:16px 0;margin-bottom:18px}
+.studyTabs button{padding:10px 14px}
+.studyTabs [aria-pressed=true],.daily,.mockArea{background:var(--light);color:var(--deep)}
+.study .daily{border-radius:18px;margin:16px 0 24px;padding:18px}
+.daily progress{width:100%;margin:8px 0}
+.daily>div{flex:1;min-width:min(100%,300px)}
+.studyActions{align-items:flex-end;margin:12px 0}
+.studyActions label{margin:0;flex:1 1 120px}
+.studyActions input{max-width:220px}
+.studyFields label{flex:1 1 210px}
+.study input,.study select{min-width:0;max-width:100%;box-sizing:border-box}
+.study .toggle{cursor:pointer;flex-wrap:nowrap}
+.toggle input{width:18px;height:18px;margin:0;accent-color:var(--main);flex:none}
+.ruleLine:not([hidden]){display:grid;grid-template-columns:minmax(0,1fr) 100px;gap:14px}
+.ruleLine textarea{display:block;margin-top:5px}
+.study p,.study small{color:var(--soft)}
+.study summary{cursor:pointer;font-weight:800;padding:14px 0}
+.study details,.logRow{border-top:1px solid var(--edge);margin-top:10px}
+.areaSummary{padding:10px 0}
+.mockArea{padding:16px;border-radius:16px;margin-bottom:18px}
+.mockRow{display:grid;grid-template-columns:minmax(130px,2fr) repeat(3,minmax(90px,1fr)) 125px 32px;gap:8px;align-items:end}
+.mockRow small{align-self:center;margin-top:36px}
+.mockRow label{font-size:14px}
+.mockRow input{padding:8px}
+.chart{margin:20px 0}
+.chart label{max-width:320px}
+.plot{overflow-x:auto;margin-top:16px}
+.plot svg{width:100%;max-height:290px;font:800 12px Nunito,sans-serif;fill:var(--ink)}
+.study [role=status]{color:var(--deep);font-weight:800}
+@media(max-width:1050px){
+ .mockRow{grid-template-columns:repeat(3,minmax(0,1fr));border-bottom:1px solid var(--edge);padding-bottom:12px}
+ .mockRow label:first-child{grid-column:1/-1}
+ .mockRow small{grid-column:span 2;margin:0}
+}
+@media(max-width:600px){
+ .studyTabs{display:grid;grid-template-columns:1fr 1fr}
+ .studyTabs button{font-size:14px;padding:8px 2px}
+ .study .daily,.mockArea{padding:10px}
+ .study .primary{font-size:14px}
+ .studyFields{gap:0}
+ .study .studyActions{gap:6px}
+ .mockRow label{font-size:12px}
+ .ruleLine:not([hidden]){grid-template-columns:minmax(0,1fr) 70px}
+}

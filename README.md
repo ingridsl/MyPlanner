@@ -25,6 +25,30 @@ Use o círculo para concluir ou reabrir uma tarefa, o lápis para editar e
 a lixeira para excluir. Em telas pequenas o menu fica acima do conteúdo.
 As tarefas ficam em `dbo.PlannerTasks` e as observações em `dbo.PlannerEvents.notes`.
 
+## Plano de estudos
+
+Na página **Concursos**, selecione a prova no **Plano de estudos**. Cada
+concurso tem regras, simulados e registros diários independentes.
+
+1. Em **Regras e conteúdos**, escolha a banca ou escreva outra. Confira o
+   formato, o desconto por erro e os pesos conforme o edital. Ative a área
+   complementar se necessário. Separe os conteúdos por vírgulas ou linhas.
+2. Em **Simulados**, use uma linha para a área inteira ou divida as questões
+   por conteúdo. Inclua as questões em branco. Linhas sem questões são ignoradas.
+   A nota de cada área é o peso multiplicado pelos acertos, descontando os erros
+   se a correção estiver ativa. A nota pode ser negativa. O percentual geral é a
+   soma dos pontos dividida pelo máximo ponderado. Alterar as regras preserva os
+   pesos e a correção dos simulados anteriores.
+3. Em **Tarefas**, informe o total e, opcionalmente, um prazo até a prova.
+   A meta distribui o saldo em dias corridos, arredondando para cima.
+   Em **Progresso**, registre o total feito hoje. Para corrigir outro dia,
+   use **Tarefas**. Registrar novamente substitui o valor daquela data.
+4. Em **Progresso**, alterne entre a nota geral e as áreas no gráfico e abra
+   cada resultado no histórico para consultar, editar ou excluir o simulado.
+
+O plano é salvo em `dbo.PlannerEvents.study` e acompanha a exclusão do concurso.
+Para testar os cálculos, execute `node study.test.mjs`.
+
 ## Desenvolvimento
 
 Ambiente testado com Python 3.12, Node.js 18, Edge e ODBC Driver 17 for SQL Server.

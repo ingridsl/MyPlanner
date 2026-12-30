@@ -5,6 +5,7 @@ import '@fontsource/nunito/latin-600.css'
 import '@fontsource/nunito/latin-800.css'
 import './style.css'
 import {Sidebar,Tasks,pages} from './sections'
+import Study from './Study'
 
 const categories = ['Pessoal','Trabalho','Estudos','Saúde','Concurso']
 const isExam = item => item?.category==='Concurso'
@@ -127,7 +128,8 @@ function App(){
   async function save(item){
     lock(true)
     try{
-      const response = await fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item)})
+      const {study,...event} = item
+      const response = await fetch('/api/events',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(event)})
       if(!response.ok) throw Error()
       if(!item.delete) select(new Date(item.day+'T12:00'))
       edit(null)
@@ -168,6 +170,7 @@ function App(){
     </section> : <>
     {error && !draft && <p role="alert">{error}</p>}
     <Exams events={events} day={day} today={today} edit={edit} expanded={page==='concursos'}/>
+    {page==='concursos' && <Study exams={events.filter(isExam)} today={today} setEvents={setEvents}/>}
     {!page && <div className="layout">
       <section className="calendar card">
         <nav><h2>{format(date,{month:'long'})} {year}</h2>
@@ -217,7 +220,7 @@ function App(){
         {!isExam(draft) && <label>Categoria<select {...field('category')}>{categories.slice(0,4).map(c=><option key={c}>{c}</option>)}</select></label>}
         {isExam(draft) && <label>Observações<textarea maxLength={1000} rows={4} placeholder="Local, inscrição, edital…" value={draft.notes||''} onChange={e=>edit({...draft,notes:e.target.value})}/></label>}
         {error && <p role="alert">{error}</p>}
-        <nav>{draft.id && <button type="button" disabled={busy} onClick={()=>confirm(isExam(draft)?'Excluir este concurso?':'Excluir este compromisso?') && save({...draft,delete:true})}><Trash2/>Excluir</button>}
+        <nav>{draft.id && <button type="button" disabled={busy} onClick={()=>confirm(isExam(draft)?'Excluir este concurso, seus simulados e registros de tarefas?':'Excluir este compromisso?') && save({...draft,delete:true})}><Trash2/>Excluir</button>}
         <button className="primary" disabled={busy}>Salvar</button></nav>
       </form>
     </dialog>}

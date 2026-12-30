@@ -29,6 +29,11 @@ def initialize():
                 ALTER TABLE dbo.PlannerEvents ADD notes NVARCHAR(2000) NULL
         """)
         db.execute("""
+            IF COL_LENGTH('dbo.PlannerEvents', 'study') IS NULL
+                ALTER TABLE dbo.PlannerEvents ADD study NVARCHAR(MAX) NULL,
+                    revision INT NOT NULL DEFAULT 0
+        """)
+        db.execute("""
             IF OBJECT_ID('dbo.PlannerTasks', 'U') IS NULL
             CREATE TABLE dbo.PlannerTasks(
                 id INT IDENTITY PRIMARY KEY,

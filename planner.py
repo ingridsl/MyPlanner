@@ -1,6 +1,8 @@
+import gzip
 import json
 import pyodbc
 from database import connect, initialize
+from study import validate_study
 import sys
 import webbrowser
 from contextlib import closing
@@ -31,6 +33,19 @@ class Planner(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/build/app.js" and "gzip" in self.headers.get("Accept-Encoding", ""):
+            script = ROOT / "public" / "build" / "app.js"
+            if script.is_file():
+                body = gzip.compress(script.read_bytes(), compresslevel=5)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/javascript; charset=utf-8")
+                self.send_header("Vary", "Accept-Encoding")
+                self.send_header("Content-Encoding", "gzip")
+                self.send_header("Cache-Control", "no-cache")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
         if self.path == "/api/health":
             return self.reply("MyPlanner")
         if self.path not in ("/api/events", "/api/theme", "/api/tasks"):
@@ -43,19 +58,25 @@ class Planner(SimpleHTTPRequestHandler):
                     rows = db.execute("SELECT id,topic,title,done FROM dbo.PlannerTasks ORDER BY done,id DESC")
                     return self.reply([dict(zip(("id","topic","title","done"), r)) for r in rows])
                 rows = db.execute("""SELECT id,CONVERT(char(10),[day],23),
-                    CONVERT(char(5),[time],108),title,category,done,notes
+                    CONVERT(char(5),[time],108),title,category,done,notes,revision,study
                     FROM dbo.PlannerEvents ORDER BY [day],[time],id""")
-                self.reply([dict(zip(("id","day","time","title","category","done","notes"), r)) for r in rows])
+                result = []
+                for row in rows:
+                    event = dict(zip(("id","day","time","title","category","done","notes","revision"), row))
+                    if row[8]:
+                        event["study"] = json.loads(row[8])
+                    result.append(event)
+                self.reply(result)
         except pyodbc.Error:
             self.reply(False, 503)
 
     def do_POST(self):
-        if (self.path not in ("/api/events", "/api/theme", "/api/tasks") or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"
+        if (self.path not in ("/api/events", "/api/theme", "/api/tasks", "/api/study") or self.headers.get("Origin") != f"http://127.0.0.1:{self.server.server_port}"
                 or self.headers.get("Content-Type") != "application/json"):
             return self.reply(False, 403)
         try:
             size = int(self.headers["Content-Length"])
-            if not 0 < size <= 8192:
+            if not 0 < size <= (8000000 if self.path == "/api/study" else 8192):
                 raise ValueError
             item = json.loads(self.rfile.read(size))
             if self.path == "/api/theme":
@@ -68,7 +89,18 @@ class Planner(SimpleHTTPRequestHandler):
             if key is not None and (type(key) != int or not 0 < key < 2**63):
                 raise ValueError
             with closing(connect()) as db, db:
-                if self.path == "/api/tasks":
+                if self.path == "/api/study":
+                    revision = item["revision"]
+                    if type(revision) != int or not 0 <= revision < 2**31:
+                        raise ValueError
+                    row = db.execute("""SELECT CONVERT(char(10),[day],23) FROM dbo.PlannerEvents
+                        WITH (UPDLOCK) WHERE id=? AND category='Concurso' AND revision=?""", key, revision).fetchone()
+                    if not row:
+                        return self.reply(False, 409)
+                    validate_study(item["study"], row[0])
+                    cursor = db.execute("""UPDATE dbo.PlannerEvents SET study=?,revision=revision+1
+                        WHERE id=?""", json.dumps(item["study"],ensure_ascii=False), key)
+                elif self.path == "/api/tasks":
                     topic = item["topic"]
                     if topic not in ("viagens", "dinheiro", "livros"):
                         raise ValueError
