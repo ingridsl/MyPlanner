@@ -1,0 +1,4 @@
+node_modules/
+public/build/
+*.sqlite3*
+__pycache__/

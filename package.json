@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@fontsource/nunito": "^5.3.1",
+    "esbuild": "^0.25.12",
+    "lucide-react": "^0.468.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.50.1"
+  },
+  "scripts": {
+    "build": "esbuild app.jsx --bundle --minify --loader:.woff2=file --loader:.woff=file --outdir=public/build",
+    "start": "npm run build && python planner.py --open"
+  }
+}

@@ -1,0 +1,12 @@
+<svg viewBox="0 0 340 135" xmlns="http://www.w3.org/2000/svg">
+<g fill="#fff" opacity=".8"><rect x="10" y="79" width="89" height="23" rx="12"/><circle cx="50" cy="78" r="23"/><circle cx="74" cy="85" r="15"/><rect x="246" y="50" width="82" height="19" rx="10"/><circle cx="285" cy="49" r="20"/></g>
+<g fill="#ffdc83" stroke="#efb765" stroke-width="2" stroke-linejoin="round"><path id="s" d="M97 24Q98 40 110 41Q98 42 97 57Q96 42 84 41Q96 40 97 24Z"/><use href="#s" x="171" y="60"/></g>
+<g stroke="#765574" stroke-width="3.5" stroke-linecap="round" fill="#fffdf8">
+<path d="M134 68C89 -5 145 -13 159 58Q176 55 188 59C205 -20 261 0 210 69C258 98 236 149 175 149C110 149 88 99 134 68Z"/>
+<path stroke="#ffc3cc" stroke-width="10" d="M141 51L132 30M208 48L218 27"/>
+<path stroke-width="7" d="M148 95v3m51-3v3"/>
+<path fill="none" d="M164 101q4 8 10 1q5 7 10-1"/>
+<path stroke="#ffb2c3" stroke-width="9" d="M133 107h8m65 0h8"/>
+<ellipse cx="132" cy="132" rx="15" ry="12"/><ellipse cx="215" cy="132" rx="15" ry="12"/>
+</g><path fill="#fa93b3" d="M238 86q-24-18-11-21q6-1 9 6q9-13 13-4q3 6-11 19"/>
+</svg>
