@@ -70,14 +70,17 @@
 .dayCounter button{background:white;border-radius:50%;height:32px}
 .dayCounter button:hover,.focusExam:hover{background:var(--wash)}
 .dayCounter button:disabled{opacity:.5;cursor:default}
-.dayCounter output{font-size:18px;padding:0 6px}
+.dayCounter output{font-size:17px;padding:0 6px}
+.dayCounter small{grid-column:1/-1;font-weight:600;font-size:12px;color:var(--soft)}
 .taskLine{border-bottom:1px solid var(--edge)}
 .taskLine label{margin:0;cursor:pointer}
 .taskLine input{width:18px;flex:none;margin:0;accent-color:var(--main)}
 @media(max-width:720px){
  .comparison{grid-template-columns:minmax(0,1fr)}
  .examBox .exam{flex-basis:calc(100% - 44px)}
- .dayCounter{display:flex;width:100%;justify-content:flex-end;gap:6px}
+ .dayCounter{display:flex;width:100%;justify-content:center;flex-wrap:wrap;gap:4px}
  .dayCounter time{margin:0 auto 0 0}
+ .dayCounter small{width:100%;text-align:right}
+ .dayCounter output{padding:0 2px;font-size:15px}
  .examPlan .studyActions label{flex-basis:100%}
 }

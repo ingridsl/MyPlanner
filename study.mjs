@@ -30,7 +30,7 @@ export function plan(data,examDay,today){
   const done=Object.values(data.log).reduce((a,b)=>a+b,0)
   const remaining=Math.max(0,data.goal-done)
   const todayDone=data.log[today]||0
-  const target=days?Math.ceil((remaining+todayDone)/days):0
+  const target=days?Math.ceil(Math.max(0,data.goal-(done-todayDone))/days):0
   return {end,days,done,remaining,target,left:Math.max(0,target-todayDone),
     tomorrow:days>1?Math.ceil(remaining/(days-1)):0}
 }

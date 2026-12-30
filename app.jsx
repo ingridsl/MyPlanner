@@ -27,14 +27,14 @@ function Exams({events,today,edit,day,expanded,setEvents}){
   const exams = events.filter(isExam)
   const past = exams.filter(item=>item.day<today).reverse()
   const upcoming = exams.filter(item=>item.day>=today).sort((a,b)=>Number(b.focus&&b.day>today)-Number(a.focus&&a.day>today))
-  const row = item=><div key={item.id} className={expanded?'examBox':''}>
+  const row = item=><div key={item.id} className="examBox">
     <button className="exam" onClick={()=>edit(item)}>
     <span><time dateTime={item.day}>{item.day.split('-').reverse().join('/')}</time>{item.title}
       {expanded && <small>{item.notes||'Adicionar observações'}</small>}
     </span>
     <strong>{countdown(item.day,today)}</strong><Pencil size={15}/>
     </button>
-    {expanded&&<ExamDay exam={item} today={today} setEvents={setEvents}/>}
+    <ExamDay exam={item} today={today} setEvents={setEvents}/>
   </div>
   return <section className="card exams">
     <nav><h2>{expanded?'Minhas provas':'Concursos'}</h2>
