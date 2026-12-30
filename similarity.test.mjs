@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {diagram,directionsFor} from './similarity.mjs'
+import {diagram,directionsFor,chordPairs} from './similarity.mjs'
 import {initial} from './study.mjs'
 
 function exam(id,topics){
@@ -67,6 +67,23 @@ assert.equal(hidden.links.length,shown.links.length-2)
 assert.ok(shown.groups.some(group=>group.exam.unmatched))
 assert.ok(!hidden.groups.some(group=>group.exam.unmatched))
 assert.equal(hidden.groups.find(group=>group.exam===source).sections[2].get('C').topic,'C')
+const [withoutC]=directionsFor([source,destination],{'10-11':['C']})
+assert.equal(withoutC.coverage,85)
+assert.equal(withoutC.sections[1].coverage,77.5)
+assert.equal(withoutC.sections[1].topics[2].excluded,true)
+assert.equal(withoutC.sections[1].topics[2].coverage,0)
+const [withoutSpecific]=directionsFor([source,destination],{'10-11':['A','B','C']})
+assert.equal(withoutSpecific.coverage,100)
+assert.equal(withoutSpecific.sections[1].coverage,null)
+const [withoutAll]=directionsFor([source,destination],{'10-11':['Basico','A','B','C']})
+assert.equal(withoutAll.coverage,null)
+assert.equal(withoutAll.sections.length,2)
+destination.study.csvDirections=[{id:10,missing:[]}]
+destination.study.links=[]
+const both=directionsFor([source,destination],{'10-11':['Basico','A','B','C']})
+assert.equal(both[1].coverage,0)
+assert.deepEqual(chordPairs(both),[])
+destination.study.csvDirections=[]
 source.study.links[1].percent=25
 assert.equal(directionsFor([source,destination])[0].sections[1].topics[0].coverage,35)
 source.study.csvTopics={}
@@ -81,4 +98,7 @@ const [bacen]=directionsFor([source,destination])
 assert.equal(bacen.sections[1].topics[0].coverage,55)
 assert.equal(bacen.sections[1].coverage,57.5)
 assert.equal(bacen.coverage,160/3)
+const [withoutEnglish]=directionsFor([source,destination],{'10-11':['Língua Inglesa']})
+assert.equal(withoutEnglish.coverage,640/11)
+assert.equal(withoutEnglish.sections[1].coverage,57.5)
 console.log('Comparações OK')

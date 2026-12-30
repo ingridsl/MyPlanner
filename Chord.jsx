@@ -1,7 +1,7 @@
 import React,{useState} from 'react'
 import {chordPairs} from './similarity.mjs'
 
-export const pct=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'
+export const pct=n=>n==null?'—':n.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%'
 const palette=['#c75788','#397fba','#248977']
 const point=(angle,r)=>[220+r*Math.cos(angle),220+r*Math.sin(angle)].join(' ')
 function arc(start,end,r){
@@ -35,7 +35,7 @@ export default function Chord({directions,go}){
   const [active,select]=useState(null)
   const pairs=chordPairs(directions).map(p=>({...p,ends:[]}))
   const nodes=geometry(pairs)
-  if(!pairs.length) return <p>São necessários dados nos dois sentidos para comparar as provas.</p>
+  if(!pairs.length) return <p>São necessários dados nos dois sentidos e ao menos um conteúdo incluído em cada um para comparar as provas.</p>
   const current=pairs.find(p=>p.a.key===active)
   return <>
     <p>Cada fita une duas provas. A largura representa a média dos dois sentidos. Escolha uma fita para destacá-la ou uma direção para abrir o Sankey.</p>
@@ -65,6 +65,6 @@ export default function Chord({directions,go}){
         {[a,b].map(d=><button key={d.key} onClick={()=>go(d.key)}>{d.left.title} → {d.right.title}<span>{pct(d.coverage)} ↗</span></button>)}
       </div>)}</div>
     </div>
-    <small>Para cada sentido, somamos as parcelas com equivalência de cada conteúdo da origem e tiramos a média, com pesos iguais. A fita usa a média simples dos dois sentidos. O aprendizado passado fica fora do cálculo.</small>
+    <small>Para cada sentido, somamos as parcelas com equivalência de cada conteúdo incluído e tiramos a média, com pesos iguais. A fita usa a média simples dos dois sentidos. O aprendizado passado fica fora do cálculo.</small>
   </>
 }

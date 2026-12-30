@@ -60,6 +60,7 @@
 .sankey [role=button],.flowPercent{cursor:pointer}
 .sankey .flowDate{font-size:12px;fill:var(--soft)}
 .sankey .flowCoverage{font-size:12px}
+.sankey .flowExcluded{font-size:12px;fill:var(--soft)}
 .flowLegend{display:flex;align-items:center;flex-wrap:wrap}
 .pastBadge{background:#dceaff;color:#315fa8}
 .missingBadge{background:#eeeaf2;color:#62586c}
@@ -70,6 +71,13 @@
 .flowChoice span{margin-right:auto}
 .flowModes [aria-pressed=true]{color:var(--deep);background:var(--light)}
 .routePicker{margin-top:18px;padding:14px;border-radius:16px;background:var(--paper)}
+.coverageSelection{margin:12px 0;padding:12px 14px;background:var(--paper);border-radius:14px}
+.coverageSelection summary{cursor:pointer;font-weight:800;color:var(--deep)}
+.coverageSelection p{margin:8px 0;font-size:14px}
+.study .coverageSelection fieldset{margin-top:10px}
+.coverageSelection legend{font-weight:800;color:var(--ink)}
+.study .coverageSelection label{align-items:flex-start;margin:8px 0;overflow-wrap:anywhere}
+.coverageSelection input{margin-top:2px}
 .chordLayout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:20px;align-items:center;margin-bottom:15px}
 .chordLayout svg{width:100%;overflow:visible;font:800 15px Nunito,sans-serif}
 .chordLayout [role=button]{cursor:pointer}
@@ -108,7 +116,7 @@
  .coverage summary{grid-template-columns:minmax(0,1fr) 48px}
  .coverage .bar{grid-area:2/1/3/3}
  .coverageArea summary,.coverageTopic summary{grid-template-columns:minmax(0,1fr) 55px;gap:5px}
- .coverageArea progress{grid-column:1/-1;grid-row:2}
+ .coverageArea progress,.coverageEmpty{grid-column:1/-1;grid-row:2}
  .allocation{gap:5px;flex-wrap:wrap}
 }
 .chips,.taskLine,.taskLine label{display:flex;align-items:center;gap:8px}

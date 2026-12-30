@@ -11,7 +11,7 @@ const lines=(text,limit=30)=>text.match(new RegExp('.{1,'+limit+'}(?:\\s|$)|.{1,
 
 function layout(exams,overview,showPast,direction,showMissing){
   const {groups,links}=diagram(exams,overview,showPast,direction,showMissing)
-  const coverage=new Map(direction?.sections.flatMap(section=>section.topics.map(topic=>[topic.name,topic.coverage]))||[])
+  const coverage=new Map(direction?.sections.flatMap(section=>section.topics.map(topic=>[topic.name,topic]))||[])
   const measure=document.createElement('canvas').getContext('2d')
   measure.font='600 13px Nunito, sans-serif'
   if(overview){
@@ -39,11 +39,13 @@ function layout(exams,overview,showPast,direction,showMissing){
     let y=g.top+(!g.title.length?6:36+g.title.length*17)
     for(const n of g.nodes){
       n.side=g.side
-      n.coverage=!overview&&g.exam===direction?.left&&n.topic?coverage.get(n.topic):undefined
+      const topic=!overview&&g.exam===direction?.left&&n.topic?coverage.get(n.topic):undefined
+      n.coverage=topic?.coverage
+      n.excluded=topic?.excluded
       n.lines=lines(g.exam.unmatched?'Sem equivalência':g.exam.past?'✓ Aprendizado passado':n.topic||areas[n.index],n.coverage!=null?22:30)
       n.fitLines=n.coverage!=null?n.lines.map(line=>measure.measureText(line).width>185):[]
       const size=n.edges.reduce((sum,e)=>sum+e.width+3,0)
-      n.height=Math.max(n.lines.length*16+10,size+6,n.topic?28:32)
+      n.height=Math.max((n.lines.length+Number(!!n.excluded))*16+10,size+6,n.topic?28:32)
       n.y=y+n.height/2
       let offset=n.y-size/2
       for(const edge of n.edges){
@@ -113,7 +115,8 @@ export default function Sankey({exams,overview,showPast,showMissing,first,pick,e
         </text>}
         {g.nodes.map(n=>{
           const active=first?.key===n.key||hover===n.key||n.edges.some(lit)
-          const label=describe(n)+(n.coverage!=null?' · '+n.coverage+'% de cobertura':'')
+          const label=describe(n)+(n.coverage!=null?' · '+n.coverage+'% de cobertura':'')+(n.excluded?' · Fora do cálculo':'')
+          const lineCount=n.lines.length+Number(!!n.excluded)
           return <g key={n.key} transform={'translate(0 '+n.y+')'} className="flowNode"
             {...(g.exam.unmatched?{}:action(label,()=>pick(n)))} aria-pressed={first?.key===n.key} {...highlight(n.key)}>
             <rect x="5" y={-n.height/2} width="270" height={n.height} rx="8"
@@ -121,9 +124,10 @@ export default function Sankey({exams,overview,showPast,showMissing,first,pick,e
             {n.edges.some(e=>e.past)&&!g.exam.past&&<text x="8" y="5" fill="#315fa8">✓</text>}
             <rect x={g.side?0:273} y={-n.height/2+2} width="7" height={n.height-4} rx="3"
               fill={active?'var(--deep)':n.edges.length?'var(--line)':'var(--edge)'}/>
-            {n.lines.map((line,i)=><text key={i} x={n.topic?25:14} y={5+16*(i-(n.lines.length-1)/2)}
+            {n.lines.map((line,i)=><text key={i} x={n.topic?25:14} y={5+16*(i-(lineCount-1)/2)}
               fontWeight={n.topic?600:800} fontSize={n.topic?13:14}
               textLength={n.fitLines[i]?185:undefined} lengthAdjust={n.fitLines[i]?'spacingAndGlyphs':undefined}>{line}</text>)}
+            {n.excluded&&<text x="25" y={5+16*(n.lines.length-(lineCount-1)/2)} className="flowExcluded">Fora do cálculo</text>}
             {n.coverage!=null&&<g className={'flowCoverage '+(n.coverage<40?'low':n.coverage<75?'near':'high')} transform="translate(246 0)">
               <rect x="-25" y="-11" width="50" height="22" rx="11" fill="currentColor" opacity=".16"/>
               <text y="4" textAnchor="middle" fill="currentColor">{n.coverage}%</text>

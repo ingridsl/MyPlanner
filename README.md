@@ -72,6 +72,10 @@ Nas comparações direcionais, cada conteúdo de origem exibe a soma das suas
 equivalências registradas, limitada a 100%. Desmarque **Mostrar sem
 equivalência** para ocultar essas faixas e o nó correspondente, sem alterar
 os dados ou os percentuais.
+Em **Escolher conteúdos do cálculo**, desmarque um conteúdo para ignorá-lo
+nas médias geral e da área daquele sentido. Ele permanece no gráfico e pode
+ser incluído novamente. A seleção é temporária e é reiniciada ao recarregar
+ou sair da página.
 
 Clique em dois itens de provas diferentes, informe o percentual e salve.
 Para registrar uma prova não cadastrada, escolha o primeiro item e clique em

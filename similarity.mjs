@@ -10,9 +10,10 @@ export function manualLinks(exams){
   })))
 }
 
-export function coverageFor(left,id){
+export function coverageFor(left,id,excluded=[]){
+  const excludedTopics=new Set(excluded)
   const topics=Object.entries(left.study.csvTopics).map(([name,area])=>({
-    name,area,links:[],total:0,coverage:0
+    name,area,links:[],total:0,coverage:0,excluded:excludedTopics.has(name)
   }))
   const byName=new Map(topics.map(topic=>[topic.name,topic]))
   for(const link of left.study.links){
@@ -23,23 +24,27 @@ export function coverageFor(left,id){
     }
   }
   for(const topic of topics) topic.coverage=Math.min(100,topic.total)
-  const average=items=>items.reduce((sum,topic)=>sum+topic.coverage,0)/items.length
+  const average=items=>{
+    const included=items.filter(topic=>!topic.excluded)
+    return included.length?included.reduce((sum,topic)=>sum+topic.coverage,0)/included.length:null
+  }
   const sections=areas.map((name,index)=>{
     const items=topics.filter(topic=>topic.area===index)
-    return {name,index,topics:items,coverage:items.length?average(items):null}
+    return {name,index,topics:items,coverage:average(items)}
   }).filter(section=>section.topics.length)
-  return {coverage:topics.length?average(topics):null,sections}
+  return {coverage:average(topics),sections}
 }
 
 // A topic belongs to exactly one exam and area. Only saved links connect nodes.
-export function directionsFor(exams){
+export function directionsFor(exams,excludedByDirection={}){
   const directions=[]
   for(const left of exams){
     for(const {id,missing} of left.study?.csvDirections||[]){
       const right=exams.find(e=>e.id===id)
       if(!right) continue
-      const {coverage,sections}=coverageFor(left,id)
-      if(coverage!==null) directions.push({left,right,missing,coverage,sections,key:left.id+'-'+right.id})
+      const key=left.id+'-'+right.id
+      const {coverage,sections}=coverageFor(left,id,excludedByDirection[key])
+      if(sections.length) directions.push({left,right,missing,coverage,sections,key})
     }
   }
   return directions
@@ -48,7 +53,7 @@ export function directionsFor(exams){
 export function chordPairs(directions){
   return directions.flatMap(a=>{
     const b=directions.find(d=>d.left===a.right&&d.right===a.left)
-    return b&&a.left.id<a.right.id?[{a,b,value:(a.coverage+b.coverage)/2}]:[]
+    return b&&a.coverage!=null&&b.coverage!=null&&a.left.id<a.right.id?[{a,b,value:(a.coverage+b.coverage)/2}]:[]
   })
 }
 

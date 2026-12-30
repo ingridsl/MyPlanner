@@ -127,7 +127,23 @@ function Breakdown({bundle,open,close}){
   </dialog>
 }
 
-function Coverage({directions,direction,setRoute}){
+function CoverageSelection({direction,onToggle}){
+  const topics=direction.sections.flatMap(section=>section.topics)
+  const included=topics.filter(topic=>!topic.excluded).length
+  return <details className="coverageSelection">
+    <summary>Escolher conteúdos do cálculo ({included} de {topics.length} incluídos)</summary>
+    <p>Desmarque os conteúdos que deseja ignorar neste sentido. A seleção é temporária e não altera as conexões.</p>
+    {direction.sections.map(section=><fieldset key={section.index}>
+      <legend>{section.name}</legend>
+      {section.topics.map(topic=><label className="toggle" key={topic.name}>
+        <input type="checkbox" checked={!topic.excluded} onChange={e=>onToggle(direction.key,topic.name,e.target.checked)}/>
+        {topic.name}
+      </label>)}
+    </fieldset>)}
+  </details>
+}
+
+function Coverage({directions,direction,setRoute,onToggle}){
   if(!directions.length) return <p>Não há comparações com catálogo de conteúdos para mostrar.</p>
   const selected=direction||directions[0]
   const reverse=directions.find(d=>d.left===selected.right&&d.right===selected.left)
@@ -139,13 +155,15 @@ function Coverage({directions,direction,setRoute}){
       {reverse&&<button className="today" onClick={()=>setRoute(reverse.key)}>⇄ Inverter sentido</button>}
       <b>{pct(selected.coverage)} de cobertura geral</b>
     </div>
+    <CoverageSelection direction={selected} onToggle={onToggle}/>
+    {selected.coverage==null&&<p role="status">Selecione ao menos um conteúdo para calcular a cobertura.</p>}
     <p>Quanto dos conteúdos de {selected.left.title} está associado a conteúdos de {selected.right.title}.</p>
-    <p>Cada conteúdo de origem tem o mesmo peso. A cobertura de cada área é a média dos seus conteúdos; a geral é a média de todos os conteúdos, não das áreas. Clique nas áreas e nos conteúdos para ver os detalhes.</p>
+    <p>Cada conteúdo incluído tem o mesmo peso. A cobertura de cada área é a média dos seus conteúdos incluídos; a geral é a média de todos eles, não das áreas. Clique nas áreas e nos conteúdos para ver os detalhes.</p>
     {selected.sections.map(section=><details className="coverageArea" key={section.index} open>
-      <summary><b>{section.name}</b><progress max="100" value={section.coverage} aria-label={'Cobertura de '+section.name}/><strong>{pct(section.coverage)}</strong></summary>
-      <small>{section.topics.length} {section.topics.length===1?'conteúdo':'conteúdos'} · média da área</small>
+      <summary><b>{section.name}</b>{section.coverage==null?<span className="coverageEmpty">Sem conteúdos incluídos</span>:<progress max="100" value={section.coverage} aria-label={'Cobertura de '+section.name}/>}<strong>{pct(section.coverage)}</strong></summary>
+      <small>{section.topics.filter(topic=>!topic.excluded).length} de {section.topics.length} conteúdos incluídos · média da área</small>
       {section.topics.map(topic=><details className="coverageTopic" key={topic.name}>
-        <summary><span>{topic.name}</span><progress max="100" value={topic.coverage} aria-label={'Cobertura de '+topic.name}/><strong>{pct(topic.coverage)}</strong></summary>
+        <summary><span>{topic.name}{topic.excluded&&<small> · Fora do cálculo</small>}</span><progress max="100" value={topic.coverage} aria-label={'Cobertura de '+topic.name}/><strong>{pct(topic.coverage)}</strong></summary>
         <div className="coverageDetails">
           {topic.links.map((link,index)=><div className="allocation" key={index}>
             <b>{pct(link.percent)}</b><div>{link.toTopic}{link.reason&&<small>{link.reason}</small>}</div>
@@ -168,7 +186,8 @@ export default function Compare({exams,setEvents}){
   const [first,select]=useState(null)
   const [editing,edit]=useState(null)
   const [hint,inform]=useState('')
-  const directions=directionsFor(exams)
+  const [excluded,setExcluded]=useState({})
+  const directions=directionsFor(exams,excluded)
   const [route,setRoute]=useState('2-1')
   const direction=directions.find(d=>d.key===route)||(route==='other'?null:directions[0])
   const all=manualLinks(exams)
@@ -184,6 +203,12 @@ export default function Compare({exams,setEvents}){
   function clear(){
     select(null)
     inform('')
+  }
+  function toggleTopic(key,topic,included){
+    setExcluded(previous=>{
+      const items=previous[key]||[]
+      return {...previous,[key]:included?items.filter(name=>name!==topic):[...items,topic]}
+    })
   }
   function open(pair){
     clear()
@@ -222,7 +247,7 @@ export default function Compare({exams,setEvents}){
       <div className="flowModes">{['Sankey','Por área','Referência CSV','Cordas','Cobertura'].map((name,i)=>
         <button key={name} aria-pressed={mode===i} onClick={()=>{toggle(i);clear()}}>{name}</button>)}</div>
     </div>
-    {mode===2?<CsvReference manual={all}/>:mode===3?<Chord directions={directions} go={go}/>:mode===4?<Coverage directions={directions} direction={direction} setRoute={setRoute}/>:!exams.length?<p>Cadastre uma prova para começar a conectar conteúdos.</p>:<>
+    {mode===2?<CsvReference manual={all}/>:mode===3?<Chord directions={directions} go={go}/>:mode===4?<Coverage directions={directions} direction={direction} setRoute={setRoute} onToggle={toggleTopic}/>:!exams.length?<p>Cadastre uma prova para começar a conectar conteúdos.</p>:<>
       {!!directions.length&&<div className="studyHeading routePicker">
         <select aria-label="Sentido da comparação" value={direction?.key||'other'} onChange={e=>{setRoute(e.target.value);clear()}}>
           {directions.map(d=><option key={d.key} value={d.key}>{d.left.title} → {d.right.title}</option>)}
@@ -233,6 +258,8 @@ export default function Compare({exams,setEvents}){
           <b>{pct(direction.coverage)} de cobertura</b>
         </>}
       </div>}
+      {direction&&<CoverageSelection direction={direction} onToggle={toggleTopic}/>}
+      {direction&&direction.coverage==null&&<p role="status">Selecione ao menos um conteúdo para calcular a cobertura.</p>}
       {overview?<p>Os números indicam quantas conexões você salvou entre cada par de áreas, incluindo as de conteúdos. Clique em uma faixa para ver os percentuais individuais. Para criar uma conexão, clique em duas áreas.</p>:
         <p>Clique em dois itens de provas diferentes e informe a semelhança. Para editar uma conexão, clique na faixa ou no percentual.</p>}
       {!overview&&<div className="flowLegend">
@@ -274,7 +301,7 @@ export default function Compare({exams,setEvents}){
         <button onClick={clear}>Cancelar</button>
       </div>}
       <Sankey key={direction?.key} exams={exams} overview={overview} showPast={showPast} showMissing={showUnmatched} first={first} pick={pick} edit={open} direction={direction}/>
-      <small>{direction?'Cada conteúdo de origem tem o mesmo peso. As parcelas sem equivalência não entram na cobertura.':'Para vincular uma prova não cadastrada, clique em um item e depois em “+ Concurso externo”.'}</small>
+      <small>{direction?'Cada conteúdo incluído tem o mesmo peso. As parcelas sem equivalência não entram na cobertura.':'Para vincular uma prova não cadastrada, clique em um item e depois em “+ Concurso externo”.'}</small>
       {!!manual.length&&<details>
         <summary>Conexões registradas ({manual.length})</summary>
         {manual.map(p=><div key={p.key} className="connection">
