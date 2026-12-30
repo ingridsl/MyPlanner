@@ -1,0 +1,36 @@
+from pathlib import Path
+import pyodbc
+
+config = dict(line.split("=", 1) for line in Path(__file__).with_name(".env").read_text(
+    encoding="utf-8-sig").splitlines() if line and not line.startswith("#"))
+
+
+def connect(database=None, autocommit=False):
+    options = {"DRIVER": config["DB_DRIVER"], "SERVER": config["DB_SERVER"],
+               "DATABASE": database or config["DB_NAME"], "UID": config["DB_USER"],
+               "PWD": config["DB_PASSWORD"]}
+    connection = ";".join(k + "={" + v.replace("}", "}}") + "}" for k, v in options.items())
+    return pyodbc.connect(connection, timeout=4, autocommit=autocommit)
+
+
+def initialize():
+    from contextlib import closing
+    with closing(connect()) as db, db:
+        db.execute("""
+            IF OBJECT_ID('dbo.PlannerEvents', 'U') IS NULL
+            CREATE TABLE dbo.PlannerEvents(
+                id INT IDENTITY PRIMARY KEY,
+                [day] DATE NOT NULL, [time] TIME(0) NOT NULL,
+                title NVARCHAR(240) NOT NULL, category NVARCHAR(20) NOT NULL,
+                done BIT NOT NULL)
+        """)
+        db.execute("""
+            IF OBJECT_ID('dbo.PlannerSettings', 'U') IS NULL
+            BEGIN
+                CREATE TABLE dbo.PlannerSettings(
+                    id INT PRIMARY KEY CHECK(id=1),
+                    theme VARCHAR(12) NOT NULL CHECK(theme IN ('jaguar','bunny','capybara')))
+                INSERT INTO dbo.PlannerSettings VALUES (1,'jaguar')
+            END
+        """)
+

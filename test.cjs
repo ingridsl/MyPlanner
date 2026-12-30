@@ -2,13 +2,7 @@ const { chromium } = require('playwright-core')
 const { spawn } = require('node:child_process')
 const assert = require('node:assert/strict')
 ;(async()=>{
-  const server = spawn('python',['-c',`import planner, tempfile
-with tempfile.TemporaryDirectory() as folder:
-    planner.DB = planner.Path(folder) / 'test.sqlite3'
-    planner.initialize()
-    http = planner.ThreadingHTTPServer(('127.0.0.1',0),planner.Planner)
-    print(http.server_port,flush=True)
-    http.serve_forever()`],{windowsHide:true,stdio:['ignore','pipe','inherit']})
+  const server = spawn('python',['test_server.py'],{windowsHide:true,stdio:['ignore','pipe','inherit']})
   let browser
   try{
     const port = await new Promise((resolve,reject)=>{
@@ -22,6 +16,15 @@ with tempfile.TemporaryDirectory() as folder:
     page.on('pageerror',console.error)
     await page.goto('http://127.0.0.1:'+port)
     const click = text=>page.getByText(text,{exact:true}).click()
+    await page.getByLabel('Configurações').click()
+    for(const id of ['bunny','capybara','jaguar']){
+      await page.locator('button[data-theme='+id+']').click()
+      await page.locator('body[data-theme='+id+']').waitFor()
+      await page.reload()
+      await page.locator('button[data-theme='+id+'][aria-pressed=true]:enabled').waitFor()
+      assert(await page.locator('.banner img').evaluate(img=>img.complete && img.naturalWidth>0))
+    }
+    await click('Voltar à agenda')
     await click('Novo compromisso')
     await page.locator('input:not([type])').fill('Passeio')
     await click('Salvar')

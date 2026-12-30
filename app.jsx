@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ChevronLeft, ChevronRight, Plus, X, Check, Trash2, Heart, CalendarDays, Sparkles, Pencil, CalendarPlus} from 'lucide-react'
+import {ChevronLeft, ChevronRight, Plus, X, Check, Trash2, Heart, CalendarDays, Sparkles, Pencil, CalendarPlus, Settings} from 'lucide-react'
 import '@fontsource/nunito/latin-600.css'
 import '@fontsource/nunito/latin-800.css'
 import './style.css'
@@ -10,8 +10,39 @@ const pad = n => String(n).padStart(2,'0')
 const key = d => [String(d.getFullYear()).padStart(4,'0'),pad(d.getMonth()+1),pad(d.getDate())].join('-')
 const format = (d,opts) => d.toLocaleDateString('pt-BR',opts)
 const color = item => 'c'+categories.indexOf(item.category)
+const themes = {
+  jaguar: ['Rosa', 'Onça-pintada'],
+  bunny: ['Laranja', 'Coelhinho'],
+  capybara: ['Azul', 'Capivara']
+}
 
 function App(){
+  const [settings,showSettings] = useState(location.hash==='#configuracoes')
+  const [theme,setTheme] = useState('jaguar')
+  const [themeError,setThemeError] = useState('')
+  const [saving,setSaving] = useState(true)
+  useEffect(()=>{
+    const navigate = ()=>showSettings(location.hash==='#configuracoes')
+    window.addEventListener('hashchange',navigate)
+    loadTheme()
+    return ()=>window.removeEventListener('hashchange',navigate)
+  },[])
+  async function loadTheme(choice){
+    setSaving(true)
+    try{
+      const res = await fetch('/api/theme',choice ? {
+        method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({theme:choice})
+      } : {})
+      if(!res.ok) throw Error()
+      const value = choice || await res.json()
+      if(!Object.hasOwn(themes,value)) throw Error()
+      setTheme(value)
+      setThemeError('')
+    }catch{
+      setThemeError(choice?'Não foi possível salvar o tema. Tente novamente.':'Não foi possível carregar o tema.')
+    }finally{setSaving(false)}
+  }
+  useEffect(()=>{document.body.dataset.theme=theme},[theme])
   const [date,select] = useState(new Date())
   const [events,setEvents] = useState([])
   const [draft,edit] = useState(null)
@@ -55,13 +86,30 @@ function App(){
   const field = name => ({value:draft[name],onChange:e=>edit({...draft,[name]:e.target.value})})
   return <main>
     <header><img width="42" src="/icon.svg" alt=""/>MyPlanner
-      <button className="primary" onClick={add}><Plus/> Novo compromisso</button>
+      {settings ? <a href="#agenda"><ChevronLeft/>Voltar à agenda</a> : <>
+        <a href="#configuracoes" title="Configurações" aria-label="Configurações"><Settings/></a>
+        <button className="primary" onClick={add}><Plus/> Novo compromisso</button>
+      </>}
     </header>
+    {themeError && <p role="alert">{themeError}</p>}
     <section className="banner">
-      <div><h1>Minha agenda <Heart fill="#ffa8bf" color="#ffa8bf"/></h1>
-      Um dia de cada vez, no seu ritmo.</div>
-      <img src="/bunny.svg" alt=""/>
+      <div><h1>{settings?'Configurações':'Minha agenda'} <Heart fill="currentColor"/></h1>
+      {settings?'Deixe a agenda com a sua cara.':'Um dia de cada vez, no seu ritmo.'}</div>
+      <img src={'/'+theme+'.svg'} alt={themes[theme][1]}/>
     </section>
+    {settings ? <section className="card preferences">
+      <h2>Tema e mascote</h2>
+      <p>Escolha uma combinação. A agenda salva sua preferência automaticamente.</p>
+      <div className="choices">
+        {Object.entries(themes).map(([id,[name,animal]])=>
+          <button key={id} data-theme={id} disabled={saving} aria-pressed={theme===id} onClick={()=>loadTheme(id)}>
+            <img src={'/'+id+'.svg'} alt=""/>
+            <span>{animal} · {name}</span>
+            <span className="samples"><i/><i/><i/><i/></span>
+            {theme===id && <Check/>}
+          </button>)}
+      </div>
+    </section> : <>
     {error && !draft && <p role="alert">{error}</p>}
     <div className="layout">
       <section className="calendar card">
@@ -115,6 +163,7 @@ function App(){
         <button className="primary" disabled={busy}>Salvar</button></nav>
       </form>
     </dialog>}
+    </>}
   </main>
 }
 createRoot(document.getElementById('root')).render(<App/>)

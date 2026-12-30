@@ -1,6 +1,6 @@
 # MyPlanner
 
-Agenda pessoal em React e Python com armazenamento local em SQLite.
+Agenda pessoal em React e Python com armazenamento no SQL Server.
 
 ## Uso no Windows
 
@@ -10,21 +10,36 @@ servidor em segundo plano até encerrar a sessão do Windows.
 
 Selecione uma data e clique em **Novo compromisso**. Clique no título
 para alterar ou excluir e no círculo para marcar como concluído.
-Os dados ficam em `agenda.sqlite3` na pasta do projeto.
+Na engrenagem do cabeçalho, escolha rosa com onça-pintada, laranja com
+coelhinho ou azul com capivara. A preferência vale para toda a agenda.
+Os dados ficam em `dbo.PlannerEvents` e `dbo.PlannerSettings` no banco Planner.
 
 ## Desenvolvimento
 
-Ambiente testado com Python 3.12, Node.js 18 e Edge. No PowerShell execute
+Ambiente testado com Python 3.12, Node.js 18, Edge e ODBC Driver 17 for SQL Server.
+Mantenha o SQL Server ativo. Para uma nova instalação, use um banco existente
+com permissão para criar as duas tabelas na primeira execução. Crie um arquivo
+`.env` na raiz, fora do Git, com os valores da sua instalação.
+
+```ini
+DB_SERVER=localhost,1433
+DB_NAME=Planner
+DB_USER=seu_usuario
+DB_PASSWORD=sua_senha
+DB_DRIVER=ODBC Driver 17 for SQL Server
+```
+
+No PowerShell execute
 
 ```powershell
+python -m pip install -r requirements.txt
 npm.cmd ci
 npm.cmd start
 ```
 
 Para recompilar o frontend use `npm.cmd run build`. Para criar ou atualizar
 o atalho após mover o projeto execute `.\atalho.ps1` depois da compilação.
-O backend usa apenas a biblioteca padrão do Python.
 
 Execute `node test.cjs` após compilar para testar os compromissos no Edge
-com banco e porta isolados. Use `node icons.cjs` para gerar os ícones PNG
+com tabelas temporárias e porta isolada. Use `node icons.cjs` para gerar os ícones PNG
 e ICO após editar `public/icon.svg`.
