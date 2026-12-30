@@ -62,10 +62,17 @@ de 50, notas de 50 até 55 aparecem em amarelo. Os alertas usam as regras de
 mínimo atuais. Ao criar um simulado, é possível copiar apenas a lista de
 conteúdos de um simulado anterior da mesma prova.
 
-Em **Comparar concursos**, conecte áreas ou conteúdos e atribua um percentual
-de semelhança. A conexão aparece nas duas provas e pode ser editada na origem.
-Para registrar uma ocorrência sem cadastrar uma prova, escolha **Concurso
-não cadastrado** e informe o nome.
+## Semelhança entre concursos
+
+Na página **Concursos**, o diagrama Sankey compara automaticamente cada par
+de provas cadastradas. O percentual é a quantidade de conteúdos em comum
+dividida pelo total de conteúdos distintos do par, considerando as regras
+e os simulados. Acentos, espaços extras e maiúsculas são ignorados. Quando
+falta uma lista, a faixa indica **Sem dados**. O filtro de área é opcional.
+
+Clique em uma faixa para consultar os conteúdos em comum e conectar áreas
+ou conteúdos manualmente. As estimativas manuais aparecem separadas. Use
+**+ Externo** para registrar uma conexão com uma prova não cadastrada.
 
 ## Desenvolvimento
 

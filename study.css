@@ -54,6 +54,16 @@
 .high{background:#d3f5e4;color:#16644d}
 .comparison{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:18px 0}
 .compareSide,.connection{padding:16px;background:var(--light);border-radius:16px;margin-top:12px}
+.similarity h3{margin-top:22px}
+.flowScroll{overflow:auto;max-height:540px;margin:12px 0}
+.sankey{display:block;width:100%;min-width:780px;max-width:1120px;margin:auto;font:800 14px Nunito,sans-serif;fill:var(--ink)}
+.sankey [role=button]{cursor:pointer}
+.sankey .flowDate{font-size:12px;fill:var(--soft)}
+.flowLegend{display:flex;align-items:center;flex-wrap:wrap}
+.pairInfo{background:var(--paper);padding:16px;border-radius:16px;border:1px solid var(--edge);margin-bottom:14px}
+.pairInfo p{margin:6px 0 12px}
+.connection.highlighted{outline:2px solid var(--main)}
+.linkEditor{padding:0 16px 14px;border-radius:16px;border:1px solid var(--edge);background:white;margin:12px 0}
 .chips,.taskLine,.taskLine label{display:flex;align-items:center;gap:8px}
 .chips{flex-wrap:wrap;margin:12px 0}
 .chips button{background:white;color:var(--deep);border:1px solid var(--edge);overflow-wrap:anywhere;min-width:0;font-size:14px}

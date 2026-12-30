@@ -6,6 +6,7 @@ import '@fontsource/nunito/latin-800.css'
 import './style.css'
 import {Sidebar,Tasks,pages} from './sections'
 import Study from './Study'
+import Compare from './Compare'
 import ExamDay from './ExamDay'
 import {Reaction} from './Mascot'
 import {latestResult} from './study.mjs'
@@ -195,6 +196,7 @@ function App(){
     {error && !draft && <p role="alert">{error}</p>}
     <Exams events={events} day={day} today={today} edit={edit} expanded={page==='concursos'} setEvents={setEvents} theme={theme}/>
     {page==='concursos' && <Study exams={events.filter(isExam)} today={today} setEvents={setEvents}/>}
+    {page==='concursos' && <Compare exams={events.filter(isExam)} setEvents={setEvents}/>}
     {!page && <div className="layout">
       <section className="calendar card">
         <nav><h2>{format(date,{month:'long'})} {year}</h2>

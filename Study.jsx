@@ -4,14 +4,13 @@ import './study.css'
 import Mock from './Mock'
 import Chart from './Chart'
 import Minimum from './Minimum'
-import Compare from './Compare'
 import TaskList from './TaskList'
 
 const dateLabel = day=>day.split('-').reverse().join('/')
 const fmt = n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2})
 const grade = s=>s.max?fmt(s.points)+' / '+fmt(s.max)+' · '+fmt(s.percent)+'%':'Sem questões'
 const number = {type:'number',min:0,max:10000000,step:1,required:true}
-const tabs=['Progresso','Regras e conteúdos','Simulados','Tarefas','Comparar concursos']
+const tabs=['Progresso','Regras e conteúdos','Simulados','Tarefas']
 
 export default function Study({exams,today,setEvents}){
   const [selected,choose]=useState(null)
@@ -23,7 +22,7 @@ export default function Study({exams,today,setEvents}){
         {exams.map(e=><option key={e.id} value={e.id}>{e.title} · {dateLabel(e.day)}</option>)}
       </select>
     </div>
-    <Panel key={exam.id} exams={exams} exam={exam} today={today} setEvents={setEvents}/>
+    <Panel key={exam.id} exam={exam} today={today} setEvents={setEvents}/>
   </section>
 }
 
@@ -49,7 +48,7 @@ export function useStudySave(exam,setEvents){
   return {persist,busy,message,notify,data}
 }
 
-function Panel({exams,exam,today,setEvents}){
+function Panel({exam,today,setEvents}){
   const [tab,open]=useState(0)
   const {persist,busy,message,notify,data}=useStudySave(exam,setEvents)
   const [editing,setEditing]=useState(null)
@@ -100,7 +99,6 @@ function Panel({exams,exam,today,setEvents}){
     {tab===1 && <Rules {...props}/>}
     {tab===2 && <Mock {...props} grade={grade} editing={editing} cancel={()=>navigate(0)}/>}
     {tab===3 && <Goal {...props} key={today}/>}
-    {tab===4 && <Compare {...props} exams={exams}/>}
   </fieldset>
 }
 
