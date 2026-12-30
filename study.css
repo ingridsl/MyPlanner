@@ -63,6 +63,16 @@
 .examBox{display:flex;align-items:center;background:var(--light);border-radius:16px;padding:8px;gap:6px;margin-top:10px;flex-wrap:wrap}
 .examBox .exam{margin:0;flex:1 1 390px;min-width:0;padding:8px}
 .examBox [role=alert]{width:100%}
+.exam .examName{display:flex;align-items:center;gap:8px}
+.examName>b{min-width:0}
+.exam .latestMock{display:inline-flex;align-items:center;gap:4px;flex:none;margin:0;font-size:13px;color:var(--deep);white-space:nowrap}
+.latestMock svg{width:64px;height:54px;margin-block:-14px -6px}
+@media(max-width:650px){
+ .exam .examName{gap:4px}
+ .examName time{display:block;margin:0;font-size:12px}
+ .exam .latestMock{font-size:11px;gap:2px}
+ .latestMock svg{width:48px;height:40px;margin-block:-8px -4px}
+}
 .focusExam{order:-1;color:var(--deep)}
 .focusExam[aria-pressed=true]{color:#915c00}
 .dayCounter{display:grid;grid-template-columns:32px minmax(36px,auto) 32px;align-items:center;text-align:center;margin:0 8px;color:var(--deep);font-weight:800}

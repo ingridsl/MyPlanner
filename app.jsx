@@ -7,6 +7,8 @@ import './style.css'
 import {Sidebar,Tasks,pages} from './sections'
 import Study from './Study'
 import ExamDay from './ExamDay'
+import {Reaction} from './Mascot'
+import {latestResult} from './study.mjs'
 
 const categories = ['Pessoal','Trabalho','Estudos','Saúde','Concurso']
 const isExam = item => item?.category==='Concurso'
@@ -23,13 +25,31 @@ function countdown(day,today){
   return 'Faltam '+days+' dias'+(weeks?' · '+detail:'')
 }
 
-function Exams({events,today,edit,day,expanded,setEvents}){
+const reactions=['Muito ruim · Reprovada','Mais ou menos','Tá indo bem','Muito bom','Arrasando!']
+const number=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2})
+
+function LatestMock({theme,data}){
+  const result=latestResult(data)
+  if(!result) return null
+  const {day,points,max,percent,mood,failed,near}=result
+  const info=['Último simulado · '+day.split('-').reverse().join('/'),reactions[mood],
+    failed.length?'Abaixo do mínimo em '+failed.join(', '):'',
+    near.length?'No mínimo ou na margem de atenção em '+near.join(', '):''].filter(Boolean).join(' · ')
+  return <span className="latestMock" title={info} role="img" aria-label={info+' · '+number(points)+' de '+number(max)+' pontos · '+number(percent)+'%'}>
+    <Reaction theme={theme} mood={mood}/>
+    <b>{number(points)}/{number(max)} · {number(percent)}%</b>
+  </span>
+}
+
+function Exams({events,today,edit,day,expanded,setEvents,theme}){
   const exams = events.filter(isExam)
   const past = exams.filter(item=>item.day<today).reverse()
   const upcoming = exams.filter(item=>item.day>=today).sort((a,b)=>Number(b.focus&&b.day>today)-Number(a.focus&&a.day>today))
   const row = item=><div key={item.id} className="examBox">
     <button className="exam" onClick={()=>edit(item)}>
-    <span><time dateTime={item.day}>{item.day.split('-').reverse().join('/')}</time>{item.title}
+    <span><span className="examName"><b><time dateTime={item.day}>{item.day.split('-').reverse().join('/')}</time>{item.title}</b>
+      {expanded&&<LatestMock data={item.study} theme={theme}/>}
+    </span>
       {expanded && <small>{item.notes||'Adicionar observações'}</small>}
     </span>
     <strong>{countdown(item.day,today)}</strong><Pencil size={15}/>
@@ -173,7 +193,7 @@ function App(){
       </div>
     </section> : <>
     {error && !draft && <p role="alert">{error}</p>}
-    <Exams events={events} day={day} today={today} edit={edit} expanded={page==='concursos'} setEvents={setEvents}/>
+    <Exams events={events} day={day} today={today} edit={edit} expanded={page==='concursos'} setEvents={setEvents} theme={theme}/>
     {page==='concursos' && <Study exams={events.filter(isExam)} today={today} setEvents={setEvents}/>}
     {!page && <div className="layout">
       <section className="calendar card">

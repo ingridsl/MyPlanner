@@ -132,6 +132,21 @@ const assert = require('node:assert/strict')
     await page.locator('.mockArea .near').waitFor()
     await click('Salvar simulado')
     await page.locator('.chart circle').waitFor()
+    await page.locator('.examName .latestMock').getByText('16/30 · 53,33%').waitFor()
+    for(const width of [1440,360]){
+      await page.setViewportSize({width,height:800})
+      const dimensions=await page.locator('.latestMock svg').evaluate(svg=>{
+        const card=svg.closest('.examBox')
+        const current=card.offsetHeight
+        const mobile=window.innerWidth<=650
+        svg.style.cssText=mobile?'width:32px;height:28px;margin:0':'width:40px;height:34px;margin:0'
+        const original=card.offsetHeight
+        svg.removeAttribute('style')
+        return {current,original}
+      })
+      assert.equal(dimensions.current,dimensions.original)
+    }
+    assert.match(await page.locator('.latestMock').getAttribute('title'),/Muito ruim · Reprovada/)
     await click('Definir meta')
     await field('Total de tarefas').fill('15')
     await field('Prazo opcional').fill('2027-01-01')
@@ -174,6 +189,7 @@ const assert = require('node:assert/strict')
     for(const input of await field('Acertos').all()) await input.fill('10')
     await click('Salvar simulado')
     await page.locator('.chart circle').nth(1).waitFor()
+    assert.match(await page.locator('.latestMock').getAttribute('title'),/Arrasando!/)
     await page.locator('.chart select').selectOption('1')
     assert.equal(await page.locator('.chart circle').count(),1)
     await page.locator('.study summary').filter({hasText:'53,33%'}).waitFor()

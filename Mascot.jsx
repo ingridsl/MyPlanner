@@ -2,7 +2,7 @@ import React from 'react'
 
 const fur = {jaguar:'#ffc575',bunny:'#fffdf8',capybara:'#cb926c'}
 
-function Face({theme}){
+function Face({theme,mood}){
   const bunny = theme==='bunny'
   const jaguar = theme==='jaguar'
   return <g fill={fur[theme]}>
@@ -23,13 +23,40 @@ function Face({theme}){
     </g>}
     {theme==='capybara' ? <>
       <ellipse cx="48" cy="59" rx="14" ry="11" stroke="none" fill="#a66b51"/>
-      <path fill="none" strokeWidth="2.5" d="M43 53l2 2m8-2-2 2m-3 4v5m-5-1q5 3 10 0"/>
+      <path fill="none" strokeWidth="2.5" d="M43 53l2 2m8-2-2 2"/>
+      {mood==null&&<path fill="none" strokeWidth="2.5" d="M48 59v5m-5-1q5 3 10 0"/>}
       <ellipse cx="48" cy="20" rx="11" ry="8" fill="#ffad54"/>
       <path d="M48 12Q51 2 63 6Q59 14 48 12Z" fill="#94cf94" strokeWidth="2"/>
-    </> : <path fill="none" strokeWidth="2.5" d="M41 59q3 6 7 0q4 6 7 0"/>}
-    <path strokeWidth="5" d="M34 49v2m28-2v2"/>
+    </> : mood==null&&<path fill="none" strokeWidth="2.5" d="M41 59q3 6 7 0q4 6 7 0"/>}
+    {mood==null&&<path strokeWidth="5" d="M34 49v2m28-2v2"/>}
     <path stroke="#f690a3" strokeWidth="5" d="M25 56h4m38 0h4"/>
+    {mood!=null&&<Expression mood={mood}/>}
   </g>
+}
+
+function Expression({mood}){
+  const mouths=['M41 66Q48 58 55 66','M43 63h10','M41 61Q48 68 55 61',
+    'M40 60Q48 63 56 60Q48 76 40 60Z','M39 60H57Q48 79 39 60Z']
+  return <g fill="none" strokeWidth="3">
+    <path d={mouths[mood]} fill={mood>=3?'#ff92a6':'none'}/>
+    {mood===0&&<>
+      <path d="M28 47l10 5-10 2m40-7-10 5 10 2"/>
+      <path fill="#82d4ff" stroke="#5989bf" strokeWidth="1.5" d="M30 55q-8 10 0 10t0-10M66 55q-8 10 0 10t0-10"/>
+    </>}
+    {mood===1&&<path d="M29 45l7-2m24 0 7 2M33 51v2m30-2v2" strokeWidth="4"/>}
+    {mood===2&&<path d="M33 49v2m24 1q5-7 11 0" strokeWidth="4"/>}
+    {mood===3&&<path d="M27 51q6-10 12 0m18 0q6-10 12 0" strokeWidth="4"/>}
+    {mood===4&&[33,63].map(x=><path key={x} transform={'translate('+x+' 49)'}
+      fill="#ffda52" strokeWidth="2" d="M0-8L3-3L9-2L5 2L6 8L0 5L-6 8L-5 2L-9-2L-3-3Z"/>)}
+    {mood>=3&&<path d="M11 25v12m-6-6h12m68 4v12m-6-6h12" stroke="#e59628"/>}
+  </g>
+}
+
+export function Reaction({theme,mood}){
+  return <svg aria-hidden="true" viewBox="0 0 96 80" width="78" stroke="#664253"
+    strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round">
+    <Face theme={theme} mood={mood}/>
+  </svg>
 }
 
 function Activity({topic,coat}){

@@ -64,3 +64,18 @@ export function results(mock){
   const max=parts.reduce((n,p)=>n+p.max,0)
   return {parts,points,max,percent:max?100*points/max:null}
 }
+
+export function latestResult(data){
+  const mock=data?.mocks.reduce((last,m)=>!last||m.day>=last.day?m:last,null)
+  if(!mock) return null
+  const result=results(mock)
+  const failed=[],near=[]
+  for(const part of result.parts){
+    const status=standing(part.points,data.rules.areas[part.index].minimum,data.rules.margin)?.[0]
+    if(status==='low') failed.push(areas[part.index])
+    if(status==='near') near.push(areas[part.index])
+  }
+  const percent=Math.round(result.percent*100)/100
+  const mood=failed.length?0:(near.length||percent<60)?1:percent<80?2:percent<=90?3:4
+  return {...result,percent,mood,failed,near,day:mock.day}
+}

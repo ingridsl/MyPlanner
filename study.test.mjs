@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import {initial,plan,score,results,forecast,standing,topicsFor} from './study.mjs'
+import {initial,plan,score,results,forecast,standing,topicsFor,latestResult} from './study.mjs'
 const row={right:2,wrong:5,blank:3}
 assert.deepEqual(score([row],2,true),{points:-6,max:20,percent:-30})
 assert.deepEqual(score([row],2,false),{points:4,max:20,percent:20})
@@ -26,4 +26,16 @@ assert.equal(standing(11.01,10)[0],'high')
 assert.equal(standing(11,10,5)[0],'high')
 assert.equal(standing(11,null),null)
 assert.deepEqual(topicsFor({...initial,mocks:[{parts:[{index:2,rows:[{topic:'BD'},{topic:'bd'},{topic:'IA'}]}]}]},2),['BD','IA'])
+const attempt=(right,day='2026-12-01')=>({day,parts:[{index:0,weight:1,rows:[{right,wrong:0,blank:100-right}]}]})
+assert.equal(latestResult(initial),null)
+for(const [points,margin,mood] of [[79,10,0],[80,0,1],[81,0,3],[88,10,1],[89,10,3],[95,20,1]]){
+  const rules={areas:[{minimum:80}],margin}
+  assert.equal(latestResult({rules,mocks:[attempt(points)]}).mood,mood)
+}
+for(const [points,mood] of [[59,1],[60,2],[79,2],[80,3],[90,3],[91,4]]){
+  assert.equal(latestResult({...initial,mocks:[attempt(points)]}).mood,mood)
+}
+const failed=latestResult({rules:{areas:[{minimum:95}]},mocks:[attempt(98),attempt(92),attempt(97,'2026-11-30')]})
+assert.equal(failed.mood,0)
+assert.deepEqual(failed.failed,['Básicos'])
 console.log('Cálculos OK')
