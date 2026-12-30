@@ -24,8 +24,14 @@ class Planner(SimpleHTTPRequestHandler):
             super().log_message(*args)
 
     def reply(self, data, status=200):
-        body = json.dumps(data).encode()
+        body = json.dumps(data,ensure_ascii=False,separators=(",",":")).encode()
+        compressed = len(body)>4096 and "gzip" in self.headers.get("Accept-Encoding","")
+        if compressed:
+            body = gzip.compress(body,compresslevel=5)
         self.send_response(status)
+        if compressed:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Type", "application/json")
         self.send_header("Cache-Control", "no-store")
         self.send_header("Content-Length", str(len(body)))

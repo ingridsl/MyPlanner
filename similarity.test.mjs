@@ -20,7 +20,13 @@ exams[0].study.links=[
   {id:3,source:2,target:2,fromTopic:'IA',toTopic:'Redes',percent:0}
 ]
 assert.deepEqual(diagram(exams).links.map(l=>l.percent),[88,15,0])
-assert.deepEqual(diagram(exams,true).links.map(l=>l.percent),[15])
+const overview=diagram(exams,true)
+assert.deepEqual(overview.links.flatMap(l=>l.items.map(p=>p.percent)),[88,15,0])
+assert.equal(overview.links[0].a.topic,'')
+assert.equal(overview.links[0].b.topic,'')
+exams[1].study.links=[{id:1,source:2,target:2,fromTopic:'IA',toTopic:'BD',percent:37}]
+assert.equal(diagram(exams,true).links[0].items.length,2)
+assert.equal(diagram(exams,true).links.length,3)
 exams[0].study.pastTopics=[{area:2,topic:'IA'}]
 const past=diagram(exams).links.filter(l=>l.past)
 assert.equal(past.length,1)

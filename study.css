@@ -67,8 +67,35 @@
 .flowChoice{position:sticky;top:6px;z-index:1;background:white;padding:10px;border:1px solid var(--line);border-radius:14px}
 .flowChoice span{margin-right:auto}
 .flowModes [aria-pressed=true]{color:var(--deep);background:var(--light)}
+.routePicker{margin-top:18px;padding:14px;border-radius:16px;background:var(--paper)}
+.chordLayout{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr);gap:20px;align-items:center;margin-bottom:15px}
+.chordLayout svg{width:100%;overflow:visible;font:800 15px Nunito,sans-serif}
+.chordLayout [role=button]{cursor:pointer}
+.chordPair{border-left:5px solid;border-radius:14px;margin:12px 0;background:var(--paper);padding:6px}
+.chordPair button{width:100%;justify-content:space-between;padding:7px 14px;font-size:14px;color:var(--soft)}
+.chordPair button:first-child{font-size:17px;color:var(--ink)}
+.chordPair [aria-pressed=true]{background:var(--wash)}
+@media(max-width:900px){.chordLayout{grid-template-columns:1fr}}
 .linkDialog{width:min(840px,95vw);max-height:90vh}
 .linkDialog h3{margin:0}
+.allocation{display:flex;align-items:center;gap:12px;border-top:1px solid var(--edge);padding:12px 0}
+.allocation>div{flex:1;min-width:0;overflow-wrap:anywhere}
+.allocation>b{color:var(--deep);min-width:45px}
+.direction{padding:0 16px 4px;background:var(--paper);border-radius:14px}
+.direction .studyHeading input{max-width:280px;margin:0}
+.coverage summary{display:grid;grid-template-columns:minmax(0,1fr) 26% 52px;align-items:center;gap:10px}
+.coverage summary:before{content:'＋';color:var(--deep);grid-area:1/1}
+.coverage[open] summary:before{content:'−'}
+.coverage summary>span:first-child{grid-area:1/1;padding-left:24px}
+.coverage summary strong{text-align:right;color:var(--deep)}
+.bar{height:12px;background:var(--edge);border-radius:12px;overflow:hidden}
+.bar span{display:block;height:100%;background:var(--main);border-radius:inherit}
+.coverage .allocation{font-size:14px;background:white;padding:12px}
+@media(max-width:600px){
+ .coverage summary{grid-template-columns:minmax(0,1fr) 48px}
+ .coverage .bar{grid-area:2/1/3/3}
+ .allocation{gap:5px;flex-wrap:wrap}
+}
 .chips,.taskLine,.taskLine label{display:flex;align-items:center;gap:8px}
 .chips{flex-wrap:wrap;margin:12px 0}
 .chips button{background:white;color:var(--deep);border:1px solid var(--edge);overflow-wrap:anywhere;min-width:0;font-size:14px}

@@ -2,20 +2,26 @@ import React,{useState} from 'react'
 import {areas} from './study.mjs'
 import {diagram} from './similarity.mjs'
 
-const color=e=>e.past?'#608adc':e.percent<40?'#df7494':e.percent<75?'#d89b28':'#30a988'
-const badge=e=>e.past?(e.confidence==null?'Já vi':e.confidence+'%'):e.percent+'%'
-const linkLabel=e=>describe(e.a)+' ↔ '+describe(e.b)+' · '+badge(e)+(e.past&&e.confidence!=null?' de confiança':'')
-const describe=n=>n.exam.past?n.exam.title:[n.exam.title,areas[n.index],n.topic].filter(Boolean).join(' · ')
+const color=e=>e.missing?'#aca3b7':e.items?'var(--main)':e.past?'#608adc':e.percent<40?'#df7494':e.percent<75?'#d89b28':'#30a988'
+const badge=e=>e.items?e.items.length:e.past?(e.confidence==null?'Já vi':e.confidence+'%'):e.percent+'%'
+const linkLabel=e=>describe(e.a)+' ↔ '+describe(e.b)+' · '+badge(e)+
+  (e.items?(e.items.length===1?' conexão':' conexões'):e.past&&e.confidence!=null?' de confiança':'')
+const describe=n=>n.exam.past||n.exam.unmatched?n.exam.title:[n.exam.title,areas[n.index],n.topic].filter(Boolean).join(' · ')
 const lines=text=>text.match(/.{1,30}(?:\s|$)|.{1,30}/gu)||[text]
 
-function layout(exams,overview,showPast){
-  const {groups,links}=diagram(exams,overview,showPast)
+function layout(exams,overview,showPast,direction){
+  const {groups,links}=diagram(exams,overview,showPast,direction)
+  if(overview){
+    const linked=g=>g.sections.some(section=>section.get('')?.edges.length)
+    groups.sort((a,b)=>Number(linked(b))-Number(linked(a)))
+  }
   const heights=[4,4]
   const placed=new Map()
   for(const g of groups){
     const neighbors=[0,0]
     g.nodes=g.sections.flatMap(section=>[...section.values()])
     for(const n of g.nodes){
+      if(overview) n.edges.sort((a,b)=>(a.a===n?a.b:a.a).index-(b.a===n?b.b:b.a).index)
       for(const edge of n.edges){
         const other=placed.get((edge.a===n?edge.b:edge.a).exam.id)
         if(other!=null) neighbors[other]++
@@ -23,13 +29,14 @@ function layout(exams,overview,showPast){
     }
     // Prefer placing linked contests across from each other, then balance column heights.
     g.side=neighbors[0]===neighbors[1]?Number(heights[0]>heights[1]):Number(neighbors[0]>neighbors[1])
+    if(direction&&!g.exam.past) g.side=g.exam===direction.left?0:1
     placed.set(g.exam.id,g.side)
     g.top=heights[g.side]
-    g.title=g.exam.past?[]:lines(g.exam.title)
-    let y=g.top+(g.exam.past?6:36+g.title.length*17)
+    g.title=g.exam.past||g.exam.unmatched?[]:lines(g.exam.title)
+    let y=g.top+(!g.title.length?6:36+g.title.length*17)
     for(const n of g.nodes){
       n.side=g.side
-      n.lines=lines(g.exam.past?'✓ Aprendizado passado':n.topic||areas[n.index])
+      n.lines=lines(g.exam.unmatched?'Sem equivalência':g.exam.past?'✓ Aprendizado passado':n.topic||areas[n.index])
       const size=n.edges.reduce((sum,e)=>sum+e.width+3,0)
       n.height=Math.max(n.lines.length*16+10,size+6,n.topic?28:32)
       n.y=y+n.height/2
@@ -66,9 +73,9 @@ function action(label,click){
     onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}}}
 }
 
-export default function Sankey({exams,overview,showPast,first,pick,edit}){
+export default function Sankey({exams,overview,showPast,first,pick,edit,direction}){
   const [hover,setHover]=useState('')
-  const {groups,links,height}=layout(exams,overview,showPast)
+  const {groups,links,height}=layout(exams,overview,showPast,direction)
   const focus=hover||first?.key
   const lit=e=>[e.key,e.a.key,e.b.key].includes(focus)
   function highlight(key){
@@ -96,13 +103,13 @@ export default function Sankey({exams,overview,showPast,first,pick,edit}){
       {groups.map(g=><g key={g.exam.id} transform={'translate('+(g.side?720:0)+' 0)'}>
         <rect y={g.top} width="280" height={g.height} rx="14" fill="var(--paper)"/>
         {g.title.map((line,i)=><text key={i} x="14" y={g.top+21+i*17} fill="var(--deep)">{line}</text>)}
-        {!g.exam.past&&<text className="flowDate" x="14" y={g.top+20+g.title.length*17}>
+        {!!g.title.length&&<text className="flowDate" x="14" y={g.top+20+g.title.length*17}>
           {g.exam.day?g.exam.day.split('-').reverse().join('/'):'Concurso externo'}
         </text>}
         {g.nodes.map(n=>{
           const active=first?.key===n.key||hover===n.key||n.edges.some(lit)
           return <g key={n.key} transform={'translate(0 '+n.y+')'} className="flowNode"
-            {...action(describe(n),()=>pick(n))} aria-pressed={first?.key===n.key} {...highlight(n.key)}>
+            {...(g.exam.unmatched?{}:action(describe(n),()=>pick(n)))} aria-pressed={first?.key===n.key} {...highlight(n.key)}>
             <rect x="5" y={-n.height/2} width="270" height={n.height} rx="8"
               fill={active?'var(--wash)':g.exam.past?'#dceaff':n.topic?'white':'var(--light)'}/>
             {n.edges.some(e=>e.past)&&!g.exam.past&&<text x="8" y="5" fill="#315fa8">✓</text>}

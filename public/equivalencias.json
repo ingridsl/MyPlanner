@@ -1,0 +1,1818 @@
+[
+ {
+  "source": "DPDF",
+  "target": "ANPD",
+  "topics": [
+   [
+    "Língua Portuguesa",
+    [
+     [
+      "Língua Portuguesa",
+      100,
+      "Programa de interpretação, gramática e reescrita integralmente incluído"
+     ]
+    ]
+   ],
+   [
+    "Lei Orgânica do DF e LC Distrital 828/2010",
+    [
+     [
+      "Noções de Direito Administrativo",
+      10,
+      "Princípios e administração pública; legislação distrital distinta"
+     ],
+     [
+      null,
+      90,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Regime Jurídico dos Servidores Públicos do DF",
+    [
+     [
+      "Ética Pública e Responsabilidade Profissional",
+      10,
+      "Deveres e ética do servidor"
+     ],
+     [
+      "Noções de Direito Administrativo",
+      10,
+      "Regime funcional em nível conceitual; LC 840 distinta da Lei 8112"
+     ],
+     [
+      null,
+      80,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Conhecimentos Acerca do DF e da Política para Mulheres",
+    [
+     [
+      "Marco Civil da Internet e Obrigações das Plataformas",
+      5,
+      "Proteção de mulheres: aproximação temática, não equivalência das normas distritais"
+     ],
+     [
+      null,
+      95,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Lei Maria da Penha",
+    [
+     [
+      "Marco Civil da Internet e Obrigações das Plataformas",
+      5,
+      "Violência contra mulheres: contexto comum, não equivalência da legislação específica"
+     ],
+     [
+      null,
+      95,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Informática",
+    [
+     [
+      "Sistemas Operacionais, Auditoria e Forense Digital",
+      25,
+      "Sistemas operacionais e arquivos"
+     ],
+     [
+      "Análise de Código Malicioso e Engenharia Reversa de Software",
+      10,
+      "Malware"
+     ],
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      5,
+      "Phishing"
+     ],
+     [
+      "Proteção de Dados Pessoais e LGPD",
+      15,
+      "Noções de LGPD"
+     ],
+     [
+      "Criptografia e Tecnologias de Proteção de Dados",
+      5,
+      "Certificação e assinatura eletrônica: conceitos relacionados"
+     ],
+     [
+      null,
+      40,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Primeiros Socorros",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Engenharia de Software e Engenharia de Requisitos",
+    [
+     [
+      "Desenvolvimento Web, APIs e Linguagens de Programação",
+      10,
+      "Análise e projeto orientados a objetos"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      5,
+      "Relação parcial entre ciclo de desenvolvimento e ciclo seguro"
+     ],
+     [
+      null,
+      85,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Desenvolvimento de Sistemas",
+    [
+     [
+      "Desenvolvimento Web, APIs e Linguagens de Programação",
+      45,
+      "Programação, Java, HTML, JavaScript, REST, JSON e XML"
+     ],
+     [
+      "Redes de Computadores e Computação em Nuvem",
+      5,
+      "HTTP/HTTPS"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      5,
+      "Autenticação e autorização de APIs"
+     ],
+     [
+      null,
+      45,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Arquitetura de Software",
+    [
+     [
+      "Redes de Computadores e Computação em Nuvem",
+      25,
+      "Cliente-servidor e computação em nuvem"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      10,
+      "Docker e Kubernetes sob perspectiva de segurança"
+     ],
+     [
+      "Desenvolvimento Web, APIs e Linguagens de Programação",
+      10,
+      "APIs e interoperabilidade"
+     ],
+     [
+      null,
+      55,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Banco de Dados e Gestão de Dados",
+    [
+     [
+      "Bancos de Dados e Engenharia de Dados",
+      65,
+      "Modelagem, bancos relacionais, SQL, transações e NoSQL"
+     ],
+     [
+      null,
+      35,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Qualidade e Testes de Software",
+    [
+     [
+      "Desenvolvimento Web, APIs e Linguagens de Programação",
+      25,
+      "Qualidade, análise estática e SonarQube"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      5,
+      "Testes de segurança e desenvolvimento seguro"
+     ],
+     [
+      null,
+      70,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "DevOps e Entrega de Software",
+    [
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      5,
+      "Convergência parcial de DevSecOps com ciclo seguro"
+     ],
+     [
+      null,
+      95,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança da Informação e Desenvolvimento Seguro",
+    [
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      40,
+      "Controles, riscos, autenticação, autorização, SSDLC e OWASP"
+     ],
+     [
+      "Criptografia e Tecnologias de Proteção de Dados",
+      15,
+      "Criptografia e certificados"
+     ],
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      15,
+      "Vulnerabilidades web e protocolos seguros"
+     ],
+     [
+      "Desenvolvimento Web, APIs e Linguagens de Programação",
+      5,
+      "Análise estática de código"
+     ],
+     [
+      null,
+      25,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Documentação, Manutenção e Suporte de Sistemas",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Gestão e Governança de Tecnologia da Informação",
+    [
+     [
+      "Governança de TI e Legislação Aplicada",
+      15,
+      "ITIL e comunicação de incidentes de dados"
+     ],
+     [
+      "Proteção de Dados Pessoais e LGPD",
+      25,
+      "LGPD e incidentes envolvendo dados pessoais"
+     ],
+     [
+      "Noções de Direito Administrativo",
+      5,
+      "Lei de Acesso à Informação"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      10,
+      "Segurança, riscos e gestão de acessos"
+     ],
+     [
+      null,
+      45,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Fiscalização de Contratos de Tecnologia da Informação",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "source": "BACEN",
+  "target": "ANPD",
+  "topics": [
+   [
+    "Língua Portuguesa",
+    [
+     [
+      "Língua Portuguesa",
+      100,
+      "Interpretação, gramática e reescrita integralmente incluídas"
+     ]
+    ]
+   ],
+   [
+    "Língua Inglesa",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Raciocínio Lógico Matemático",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Legislação e Ética",
+    [
+     [
+      "Ética Pública e Responsabilidade Profissional",
+      45,
+      "Ética, deveres federais, conflito de interesses e probidade"
+     ],
+     [
+      "Noções de Direito Administrativo",
+      35,
+      "Lei 8112, princípios e improbidade; Lei Anticorrupção não explícita"
+     ],
+     [
+      null,
+      20,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Gestão de Ameaças, Vulnerabilidades e Riscos Cibernéticos",
+    [
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      45,
+      "Gestão de riscos, ameaças, vulnerabilidades e controles"
+     ],
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      10,
+      "Tipos de ameaças e superfície de ataque"
+     ],
+     [
+      null,
+      45,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+    [
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      35,
+      "MITRE ATT&CK, SIEM, SOAR, EDR, XDR e mecanismos de defesa"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      10,
+      "Inteligência de ameaças, OSINT e coleta de evidências"
+     ],
+     [
+      "Análise de Código Malicioso e Engenharia Reversa de Software",
+      10,
+      "Análise de código malicioso na investigação"
+     ],
+     [
+      "Sistemas Operacionais, Auditoria e Forense Digital",
+      5,
+      "Forense digital"
+     ],
+     [
+      "Governança de TI e Legislação Aplicada",
+      5,
+      "Comunicação de incidentes, com escopos diferentes"
+     ],
+     [
+      null,
+      35,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+    [
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      25,
+      "Desenvolvimento seguro e controles de aplicação"
+     ],
+     [
+      "Desenvolvimento Web, APIs e Linguagens de Programação",
+      15,
+      "SonarQube e análise estática"
+     ],
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      5,
+      "Ataques a aplicações"
+     ],
+     [
+      "Inteligência Artificial e Aprendizado de Máquina",
+      10,
+      "Fundamentos de IA úteis para entender seus riscos"
+     ],
+     [
+      "Proteção de Dados Pessoais e LGPD",
+      5,
+      "Proteção de dados; relação parcial com LGPD"
+     ],
+     [
+      null,
+      40,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Nuvem, Contêineres e Ambientes de Orquestração",
+    [
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      35,
+      "Segurança de Docker, Kubernetes, runtime e identidades"
+     ],
+     [
+      "Redes de Computadores e Computação em Nuvem",
+      20,
+      "Modelos de nuvem e serviços"
+     ],
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      5,
+      "Controles e monitoramento de rede"
+     ],
+     [
+      null,
+      40,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Redes, Identidades e Sistemas Operacionais",
+    [
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      25,
+      "Firewalls, proxies, monitoramento de tráfego e EDR"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      25,
+      "Identidades, autenticação, controle de acesso"
+     ],
+     [
+      "Sistemas Operacionais, Auditoria e Forense Digital",
+      20,
+      "Segurança de Windows e Linux"
+     ],
+     [
+      "Redes de Computadores e Computação em Nuvem",
+      5,
+      "Arquitetura e protocolos de rede"
+     ],
+     [
+      null,
+      25,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Criptografia, Proteção de Chaves e Gestão de Acessos Privilegiados",
+    [
+     [
+      "Criptografia e Tecnologias de Proteção de Dados",
+      15,
+      "Fundamentos criptográficos; PQC e HSM não explícitos na ANPD"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      20,
+      "MFA, acessos e privilégios; PAM não explícito"
+     ],
+     [
+      null,
+      65,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+    [
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      25,
+      "Controles, riscos e avaliação de segurança"
+     ],
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      10,
+      "Controles de defesa, prevenção e detecção"
+     ],
+     [
+      "Sistemas Operacionais, Auditoria e Forense Digital",
+      5,
+      "Recuperação de dados, com enfoque diferente"
+     ],
+     [
+      "Governança de TI e Legislação Aplicada",
+      5,
+      "Relação parcial entre continuidade, incidentes e gestão de serviços"
+     ],
+     [
+      null,
+      55,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Governança, Normas e Maturidade em Privacidade e Segurança da Informação",
+    [
+     [
+      "Segurança de Redes de Computadores e Defesa Cibernética",
+      45,
+      "PPSI e políticas federais de segurança cibernética"
+     ],
+     [
+      "Segurança da Informação, Gestão de Riscos e Privacidade",
+      20,
+      "Governança e maturidade de controles de segurança"
+     ],
+     [
+      null,
+      35,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "source": "DPDF",
+  "target": "BACEN",
+  "topics": [
+   [
+    "Língua Portuguesa",
+    [
+     [
+      "Língua Portuguesa",
+      100,
+      "Programa de Português coincidente"
+     ]
+    ]
+   ],
+   [
+    "Lei Orgânica do DF e LC Distrital 828/2010",
+    [
+     [
+      "Legislação e Ética",
+      10,
+      "Princípios de administração pública; normas distritais não coincidem"
+     ],
+     [
+      null,
+      90,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Regime Jurídico dos Servidores Públicos do DF",
+    [
+     [
+      "Legislação e Ética",
+      20,
+      "Regime funcional e deveres, com legislação distinta"
+     ],
+     [
+      null,
+      80,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Conhecimentos Acerca do DF e da Política para Mulheres",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Lei Maria da Penha",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Informática",
+    [
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      20,
+      "Noções de sistemas operacionais e segurança de endpoints"
+     ],
+     [
+      "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+      10,
+      "Códigos maliciosos e phishing na defesa cibernética"
+     ],
+     [
+      "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+      10,
+      "Cópias de segurança"
+     ],
+     [
+      "Criptografia, Proteção de Chaves e Gestão de Acessos Privilegiados",
+      5,
+      "Conceitos relacionados a assinatura e criptografia; foco distinto"
+     ],
+     [
+      null,
+      55,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Primeiros Socorros",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Engenharia de Software e Engenharia de Requisitos",
+    [
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      10,
+      "Ciclo de desenvolvimento seguro"
+     ],
+     [
+      "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+      5,
+      "Requisitos e arquitetura de controles"
+     ],
+     [
+      null,
+      85,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Desenvolvimento de Sistemas",
+    [
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      10,
+      "Fundamentos de programação e segurança de aplicações"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      5,
+      "Autenticação e autorização"
+     ],
+     [
+      null,
+      85,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Arquitetura de Software",
+    [
+     [
+      "Segurança de Nuvem, Contêineres e Ambientes de Orquestração",
+      25,
+      "Nuvem, Docker e Kubernetes; no BACEN, enfoque em segurança"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      10,
+      "Proxy, redes e arquitetura de acesso"
+     ],
+     [
+      "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+      5,
+      "Resiliência e arquitetura de segurança"
+     ],
+     [
+      null,
+      60,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Banco de Dados e Gestão de Dados",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Qualidade e Testes de Software",
+    [
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      25,
+      "Análise estática, SonarQube e segurança do código"
+     ],
+     [
+      null,
+      75,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "DevOps e Entrega de Software",
+    [
+     [
+      "Segurança de Nuvem, Contêineres e Ambientes de Orquestração",
+      25,
+      "Segurança de pipelines CI/CD e monitoramento"
+     ],
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      15,
+      "DevSecOps e controles no ciclo de desenvolvimento"
+     ],
+     [
+      null,
+      60,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança da Informação e Desenvolvimento Seguro",
+    [
+     [
+      "Gestão de Ameaças, Vulnerabilidades e Riscos Cibernéticos",
+      10,
+      "Riscos e vulnerabilidades"
+     ],
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      25,
+      "Desenvolvimento seguro e SAST"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      10,
+      "Autenticação e controle de acesso"
+     ],
+     [
+      "Criptografia, Proteção de Chaves e Gestão de Acessos Privilegiados",
+      5,
+      "Fundamentos de criptografia e gestão de credenciais"
+     ],
+     [
+      "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+      10,
+      "Controles e continuidade de negócios"
+     ],
+     [
+      null,
+      40,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Documentação, Manutenção e Suporte de Sistemas",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Gestão e Governança de Tecnologia da Informação",
+    [
+     [
+      "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+      15,
+      "Indicadores, gestão de riscos e continuidade"
+     ],
+     [
+      "Governança, Normas e Maturidade em Privacidade e Segurança da Informação",
+      10,
+      "Governança de segurança e maturidade"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      5,
+      "Controle de acesso"
+     ],
+     [
+      "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+      5,
+      "Gestão de incidentes; contexto cibernético"
+     ],
+     [
+      "Criptografia, Proteção de Chaves e Gestão de Acessos Privilegiados",
+      5,
+      "Acessos privilegiados"
+     ],
+     [
+      null,
+      60,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Fiscalização de Contratos de Tecnologia da Informação",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "source": "ANPD",
+  "target": "DPDF",
+  "topics": [
+   [
+    "Língua Portuguesa",
+    [
+     [
+      "Língua Portuguesa",
+      90,
+      "Mesma base de Português; correspondência oficial adicional na ANPD"
+     ],
+     [
+      null,
+      10,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Ética Pública e Responsabilidade Profissional",
+    [
+     [
+      "Regime Jurídico dos Servidores Públicos do DF",
+      30,
+      "Deveres e regime funcional, mas LC 840 distinta da Lei 8112"
+     ],
+     [
+      "Lei Orgânica do DF e LC Distrital 828/2010",
+      10,
+      "Princípios de administração pública"
+     ],
+     [
+      null,
+      60,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Regulação e Agências Reguladoras",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Direito Administrativo",
+    [
+     [
+      "Lei Orgânica do DF e LC Distrital 828/2010",
+      15,
+      "Administração pública e organização em âmbito distrital"
+     ],
+     [
+      "Regime Jurídico dos Servidores Públicos do DF",
+      15,
+      "Regime e agentes públicos; legislação distinta"
+     ],
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      10,
+      "LAI"
+     ],
+     [
+      null,
+      60,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Proteção de Dados Pessoais e LGPD",
+    [
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      60,
+      "Princípios, tratamento, direitos, segurança e incidentes de LGPD"
+     ],
+     [
+      "Noções de Informática",
+      10,
+      "Noções básicas de LGPD"
+     ],
+     [
+      null,
+      30,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Proteção de Crianças e Adolescentes no Ambiente Digital",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Marco Civil da Internet e Obrigações das Plataformas",
+    [
+     [
+      "Lei Maria da Penha",
+      5,
+      "Proteção da mulher; normas e enfoque diferentes"
+     ],
+     [
+      "Conhecimentos Acerca do DF e da Política para Mulheres",
+      5,
+      "Política para mulheres; aproximação temática"
+     ],
+     [
+      null,
+      90,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Agência Nacional de Proteção de Dados",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança da Informação, Gestão de Riscos e Privacidade",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      35,
+      "Segurança, riscos, acesso e desenvolvimento seguro"
+     ],
+     [
+      "Arquitetura de Software",
+      10,
+      "Docker e Kubernetes"
+     ],
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      10,
+      "Gestão de riscos, segurança e privilégios"
+     ],
+     [
+      "Qualidade e Testes de Software",
+      5,
+      "Qualidade e testes de segurança"
+     ],
+     [
+      null,
+      40,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Redes de Computadores e Defesa Cibernética",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      15,
+      "Ataques web, controles e vulnerabilidades"
+     ],
+     [
+      "Noções de Informática",
+      5,
+      "Phishing e segurança básica"
+     ],
+     [
+      null,
+      80,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Criptografia e Tecnologias de Proteção de Dados",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      35,
+      "Criptografia, certificados e protocolos seguros"
+     ],
+     [
+      "Noções de Informática",
+      5,
+      "Assinatura eletrônica; relação conceitual"
+     ],
+     [
+      null,
+      60,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Análise de Código Malicioso e Engenharia Reversa de Software",
+    [
+     [
+      "Noções de Informática",
+      20,
+      "Noções de códigos maliciosos; não cobre análise e engenharia reversa"
+     ],
+     [
+      null,
+      80,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Bancos de Dados e Engenharia de Dados",
+    [
+     [
+      "Banco de Dados e Gestão de Dados",
+      75,
+      "SQL, modelagem, SGBD, transações e NoSQL"
+     ],
+     [
+      null,
+      25,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Inteligência Artificial e Aprendizado de Máquina",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Desenvolvimento Web, APIs e Linguagens de Programação",
+    [
+     [
+      "Desenvolvimento de Sistemas",
+      60,
+      "Linguagens, orientação a objetos, web e APIs"
+     ],
+     [
+      "Qualidade e Testes de Software",
+      10,
+      "SonarQube e análise estática"
+     ],
+     [
+      "Engenharia de Software e Engenharia de Requisitos",
+      5,
+      "Análise e projeto orientados a objetos"
+     ],
+     [
+      null,
+      25,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Sistemas Operacionais, Auditoria e Forense Digital",
+    [
+     [
+      "Noções de Informática",
+      30,
+      "Noções de sistemas operacionais e arquivos"
+     ],
+     [
+      "Documentação, Manutenção e Suporte de Sistemas",
+      5,
+      "Diagnóstico de falhas, relação parcial"
+     ],
+     [
+      null,
+      65,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Redes de Computadores e Computação em Nuvem",
+    [
+     [
+      "Arquitetura de Software",
+      35,
+      "Cliente-servidor, modelos e serviços de nuvem"
+     ],
+     [
+      "Desenvolvimento de Sistemas",
+      10,
+      "HTTP/HTTPS e integração"
+     ],
+     [
+      "Noções de Informática",
+      5,
+      "Fundamentos de internet e correio"
+     ],
+     [
+      null,
+      50,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Governança de TI e Legislação Aplicada",
+    [
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      45,
+      "ITIL e incidentes envolvendo dados pessoais"
+     ],
+     [
+      null,
+      55,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "source": "ANPD",
+  "target": "BACEN",
+  "topics": [
+   [
+    "Língua Portuguesa",
+    [
+     [
+      "Língua Portuguesa",
+      90,
+      "Base comum de Português; BACEN não explicita redação oficial"
+     ],
+     [
+      null,
+      10,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Ética Pública e Responsabilidade Profissional",
+    [
+     [
+      "Legislação e Ética",
+      75,
+      "Ética, regime funcional, probidade e conflito de interesses"
+     ],
+     [
+      null,
+      25,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Regulação e Agências Reguladoras",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Noções de Direito Administrativo",
+    [
+     [
+      "Legislação e Ética",
+      35,
+      "Princípios, Lei 8112, improbidade e responsabilidades"
+     ],
+     [
+      null,
+      65,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Proteção de Dados Pessoais e LGPD",
+    [
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      10,
+      "Proteção de informações no uso de IA"
+     ],
+     [
+      "Governança, Normas e Maturidade em Privacidade e Segurança da Informação",
+      5,
+      "Governança de privacidade; LGPD não listada expressamente no perfil 4"
+     ],
+     [
+      null,
+      85,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Proteção de Crianças e Adolescentes no Ambiente Digital",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Marco Civil da Internet e Obrigações das Plataformas",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Agência Nacional de Proteção de Dados",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança da Informação, Gestão de Riscos e Privacidade",
+    [
+     [
+      "Gestão de Ameaças, Vulnerabilidades e Riscos Cibernéticos",
+      10,
+      "Gestão de ameaças, vulnerabilidades e riscos"
+     ],
+     [
+      "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+      5,
+      "Inteligência de ameaças e investigação"
+     ],
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      10,
+      "Desenvolvimento seguro"
+     ],
+     [
+      "Segurança de Nuvem, Contêineres e Ambientes de Orquestração",
+      15,
+      "Contêineres, Kubernetes e runtime"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      15,
+      "Identidade, autenticação e acessos"
+     ],
+     [
+      "Criptografia, Proteção de Chaves e Gestão de Acessos Privilegiados",
+      5,
+      "MFA e menor privilégio"
+     ],
+     [
+      "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+      5,
+      "Controles de segurança"
+     ],
+     [
+      "Governança, Normas e Maturidade em Privacidade e Segurança da Informação",
+      5,
+      "Normas e governança de segurança"
+     ],
+     [
+      null,
+      30,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Redes de Computadores e Defesa Cibernética",
+    [
+     [
+      "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+      30,
+      "MITRE ATT&CK, SIEM, SOAR, EDR e XDR"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      25,
+      "Firewall, proxy, controle de acesso e monitoramento"
+     ],
+     [
+      "Governança, Normas e Maturidade em Privacidade e Segurança da Informação",
+      15,
+      "PPSI e políticas de segurança"
+     ],
+     [
+      "Gestão de Ameaças, Vulnerabilidades e Riscos Cibernéticos",
+      5,
+      "Ameaças e vulnerabilidades"
+     ],
+     [
+      null,
+      25,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Criptografia e Tecnologias de Proteção de Dados",
+    [
+     [
+      "Criptografia, Proteção de Chaves e Gestão de Acessos Privilegiados",
+      20,
+      "Fundamentos criptográficos; o BACEN prioriza PQC, HSM e chaves"
+     ],
+     [
+      null,
+      80,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Análise de Código Malicioso e Engenharia Reversa de Software",
+    [
+     [
+      "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+      20,
+      "Investigação e indicadores de comprometimento"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      5,
+      "Proteção de endpoints; análise reversa não explícita"
+     ],
+     [
+      null,
+      75,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Bancos de Dados e Engenharia de Dados",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Inteligência Artificial e Aprendizado de Máquina",
+    [
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      5,
+      "IA generativa como base para segurança de IA; não cobre algoritmos de ML"
+     ],
+     [
+      null,
+      95,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Desenvolvimento Web, APIs e Linguagens de Programação",
+    [
+     [
+      "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+      10,
+      "SonarQube e análise de código"
+     ],
+     [
+      null,
+      90,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Sistemas Operacionais, Auditoria e Forense Digital",
+    [
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      40,
+      "Windows, Linux e segurança de sistemas operacionais"
+     ],
+     [
+      "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+      10,
+      "Investigação e resposta a incidentes"
+     ],
+     [
+      "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+      5,
+      "Recuperação de dados, com foco distinto"
+     ],
+     [
+      null,
+      45,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Redes de Computadores e Computação em Nuvem",
+    [
+     [
+      "Segurança de Nuvem, Contêineres e Ambientes de Orquestração",
+      30,
+      "Modelos e segurança de ambientes de nuvem"
+     ],
+     [
+      "Segurança de Redes, Identidades e Sistemas Operacionais",
+      25,
+      "Arquitetura e segurança de redes"
+     ],
+     [
+      null,
+      45,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Governança de TI e Legislação Aplicada",
+    [
+     [
+      "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+      15,
+      "Gestão e resposta a incidentes; regulação ANPD específica não prevista"
+     ],
+     [
+      "Governança, Normas e Maturidade em Privacidade e Segurança da Informação",
+      5,
+      "Governança de segurança"
+     ],
+     [
+      null,
+      80,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ]
+  ]
+ },
+ {
+  "source": "BACEN",
+  "target": "DPDF",
+  "topics": [
+   [
+    "Língua Portuguesa",
+    [
+     [
+      "Língua Portuguesa",
+      100,
+      "Programa de Português coincidente"
+     ]
+    ]
+   ],
+   [
+    "Língua Inglesa",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Raciocínio Lógico Matemático",
+    [
+     [
+      null,
+      100,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Legislação e Ética",
+    [
+     [
+      "Lei Orgânica do DF e LC Distrital 828/2010",
+      10,
+      "Princípios da administração pública"
+     ],
+     [
+      "Regime Jurídico dos Servidores Públicos do DF",
+      20,
+      "Regime funcional e deveres; legislação federal/distrital diferente"
+     ],
+     [
+      null,
+      70,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Gestão de Ameaças, Vulnerabilidades e Riscos Cibernéticos",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      30,
+      "Ameaças, riscos, vulnerabilidades e controles"
+     ],
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      15,
+      "Gestão de riscos e segurança"
+     ],
+     [
+      null,
+      55,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Defesa Cibernética, Inteligência de Ameaças e Resposta a Incidentes",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      10,
+      "Segurança e vulnerabilidades"
+     ],
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      10,
+      "Gestão de incidentes; foco distinto"
+     ],
+     [
+      "Noções de Informática",
+      5,
+      "Noções de malware e phishing"
+     ],
+     [
+      null,
+      75,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Aplicações, Desenvolvimento Seguro e Inteligência Artificial",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      30,
+      "Desenvolvimento seguro, vulnerabilidades e SAST"
+     ],
+     [
+      "Qualidade e Testes de Software",
+      10,
+      "SonarQube e análise estática"
+     ],
+     [
+      "DevOps e Entrega de Software",
+      10,
+      "DevSecOps"
+     ],
+     [
+      null,
+      50,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Nuvem, Contêineres e Ambientes de Orquestração",
+    [
+     [
+      "Arquitetura de Software",
+      20,
+      "Nuvem, Docker e Kubernetes"
+     ],
+     [
+      "DevOps e Entrega de Software",
+      10,
+      "CI/CD"
+     ],
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      10,
+      "Segredos, segurança e acessos"
+     ],
+     [
+      null,
+      60,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Segurança de Redes, Identidades e Sistemas Operacionais",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      20,
+      "Autenticação e controle de acesso"
+     ],
+     [
+      "Noções de Informática",
+      10,
+      "Noções de sistemas operacionais e segurança"
+     ],
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      10,
+      "Acessos e privilégios"
+     ],
+     [
+      "Arquitetura de Software",
+      5,
+      "Proxy e arquitetura"
+     ],
+     [
+      null,
+      55,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Criptografia, Proteção de Chaves e Gestão de Acessos Privilegiados",
+    [
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      15,
+      "Criptografia e controle de acesso; PQC/HSM não previstos"
+     ],
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      10,
+      "Gestão de acessos e privilégios"
+     ],
+     [
+      null,
+      75,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Arquitetura, Planejamento e Avaliação de Controles de Segurança",
+    [
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      35,
+      "Gestão, indicadores, riscos e continuidade"
+     ],
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      15,
+      "Controles e continuidade de negócios"
+     ],
+     [
+      "Noções de Informática",
+      5,
+      "Backup"
+     ],
+     [
+      "Arquitetura de Software",
+      5,
+      "Resiliência e tolerância a falhas"
+     ],
+     [
+      null,
+      40,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ],
+   [
+    "Governança, Normas e Maturidade em Privacidade e Segurança da Informação",
+    [
+     [
+      "Gestão e Governança de Tecnologia da Informação",
+      15,
+      "Governança, segurança e gestão de riscos"
+     ],
+     [
+      "Segurança da Informação e Desenvolvimento Seguro",
+      10,
+      "Gestão de segurança; PPSI não previsto expressamente"
+     ],
+     [
+      null,
+      75,
+      "Parcela específica da matéria de origem, não mapeada no edital de destino"
+     ]
+    ]
+   ]
+  ]
+ }
+]

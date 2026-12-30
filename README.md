@@ -72,7 +72,15 @@ equivalência informada por você. Nomes iguais não criam conexões.
 Clique em dois itens de provas diferentes, informe o percentual e salve.
 Para registrar uma prova não cadastrada, escolha o primeiro item e clique em
 **+ Concurso externo**. Clique no percentual para editar ou excluir a conexão.
-**Só áreas** exibe as avaliações feitas diretamente entre áreas inteiras.
+**Por área** agrupa as conexões entre conteúdos e áreas inteiras. O número
+na faixa é a quantidade de conexões salvas. Clique nele para consultar
+os percentuais originais ou editar uma conexão.
+
+**Referência CSV** mostra as seis direções do arquivo fornecido
+`equivalencia_ANPD_BACEN_DPDF_sankey.csv`, com as justificativas e parcelas
+sem equivalência. A cópia local em `public/equivalencias.json` é apenas para
+consulta. A indicação de registro exige coincidência dos nomes de prova e
+conteúdo, do sentido e do percentual.
 
 Em **Todos os conteúdos**, clique no assunto e em **Aprendizado passado**
 para indicar que já o estudou. A ligação azul vale apenas para o conteúdo
