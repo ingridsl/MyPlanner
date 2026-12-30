@@ -109,6 +109,13 @@
 .examName>b{min-width:0}
 .exam .latestMock{display:inline-flex;align-items:center;gap:4px;flex:none;margin:0;font-size:13px;color:var(--deep);white-space:nowrap}
 .latestMock svg{width:64px;height:54px;margin-block:-14px -6px}
+.examActions{display:flex;align-items:center;gap:6px}
+.iconButton{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:var(--light);color:var(--deep)}
+.moodLegend{display:grid;gap:8px;list-style:none;padding:0;margin:12px 0 0}
+.moodLegend li{display:flex;align-items:center;gap:8px}
+.moodLegend svg{width:48px;height:40px;flex:none}
+.moodLegend span{display:flex;flex-direction:column;font-size:13px;color:var(--deep)}
+.moodLegend small{color:var(--soft)}
 @media(max-width:650px){
  .exam .examName{gap:4px}
  .examName time{display:block;margin:0;font-size:12px}

@@ -1,6 +1,6 @@
 import React, {useState, useEffect, useRef} from 'react'
 import {createRoot} from 'react-dom/client'
-import {ChevronLeft, ChevronRight, Plus, X, Check, Trash2, Heart, CalendarDays, Sparkles, Pencil, CalendarPlus, Settings} from 'lucide-react'
+import {ChevronLeft, ChevronRight, Plus, X, Check, Trash2, Heart, CalendarDays, Sparkles, Pencil, CalendarPlus, Settings, Info} from 'lucide-react'
 import '@fontsource/nunito/latin-600.css'
 import '@fontsource/nunito/latin-800.css'
 import './style.css'
@@ -42,7 +42,25 @@ function LatestMock({theme,data}){
   </span>
 }
 
+const moodRules=[
+  'Abaixo do mínimo em alguma área',
+  'No mínimo ou na margem de atenção em alguma área, ou abaixo de 60%',
+  'De 60% até menos de 80%',
+  'De 80% a 90%',
+  'Acima de 90%'
+]
+
+function MoodLegend({theme}){
+  return <ol className="moodLegend" aria-label="Legenda das reações">
+    {reactions.map((label,mood)=><li key={mood}>
+      <Reaction theme={theme} mood={mood}/>
+      <span><b>{label}</b><small>{moodRules[mood]}</small></span>
+    </li>)}
+  </ol>
+}
+
 function Exams({events,today,edit,day,expanded,setEvents,theme}){
+  const [legend,setLegend]=useState(false)
   const exams = events.filter(isExam)
   const past = exams.filter(item=>item.day<today).reverse()
   const upcoming = exams.filter(item=>item.day>=today).sort((a,b)=>Number(b.focus&&b.day>today)-Number(a.focus&&a.day>today))
@@ -59,8 +77,12 @@ function Exams({events,today,edit,day,expanded,setEvents,theme}){
   </div>
   return <section className="card exams">
     <nav><h2>{expanded?'Minhas provas':'Concursos'}</h2>
-      <button className="today" onClick={()=>edit({title:'',day,category:'Concurso',time:'00:00'})}><Plus size={18}/>Novo concurso</button>
+      <div className="examActions">
+        {expanded&&<button className="iconButton" aria-expanded={legend} aria-label="Ver significado das reações" title="Ver significado das reações" onClick={()=>setLegend(!legend)}><Info size={18}/></button>}
+        <button className="today" onClick={()=>edit({title:'',day,category:'Concurso',time:'00:00'})}><Plus size={18}/>Novo concurso</button>
+      </div>
     </nav>
+    {expanded&&legend&&<MoodLegend theme={theme}/>}
     {!exams.length && <p>Adicione a data da prova para acompanhar quantos dias e semanas faltam.</p>}
     {upcoming.map(row)}
     {!!past.length && <details><summary>Provas anteriores ({past.length})</summary>{past.map(row)}</details>}
