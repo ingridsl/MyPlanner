@@ -1,18 +1,19 @@
 import React, {useState,useEffect} from 'react'
-import {GraduationCap,Plane,PiggyBank,BookHeart,Plus,Check,Trash2,Pencil} from 'lucide-react'
+import {Plus,Check,Trash2,Pencil} from 'lucide-react'
+import Mascot from './Mascot'
 
 export const pages = {
-  concursos: ['Concursos',GraduationCap,'Acompanhe as provas e suas observações.'],
-  viagens: ['Viagens',Plane,'Prepare a próxima aventura.','Reservar hospedagem'],
-  dinheiro: ['Dinheiro',PiggyBank,'Organize suas tarefas financeiras.','Revisar despesas do mês'],
-  livros: ['Livros',BookHeart,'Planeje suas próximas leituras.','Devolver o livro à biblioteca']
+  concursos: ['Concursos','Acompanhe as provas e suas observações.'],
+  viagens: ['Viagens','Prepare a próxima aventura.','Reservar hospedagem'],
+  dinheiro: ['Dinheiro','Organize suas tarefas financeiras.','Revisar despesas do mês'],
+  livros: ['Livros','Planeje suas próximas leituras.','Devolver o livro à biblioteca']
 }
 
-export function Sidebar({page}){
+export function Sidebar({page,theme}){
   return <nav className="sidebar card" aria-label="Seções">
-    {Object.entries(pages).map(([id,[label,Icon]],index)=>
+    {Object.entries(pages).map(([id,[label]],index)=>
       <a key={id} href={'#'+id} aria-current={id===page?'page':undefined}>
-        <span className={'c'+index}><Icon size={23}/></span>{label}
+        <span className={'c'+index}><Mascot theme={theme} topic={id}/></span>{label}
       </a>)}
   </nav>
 }
@@ -49,7 +50,7 @@ export function Tasks({topic}){
     <nav><h2>Lista de tarefas</h2><span>{done} de {tasks.length} concluídas</span></nav>
     <progress aria-label="Tarefas concluídas" value={done} max={tasks.length||1}/>
     <form onSubmit={e=>{e.preventDefault();save({...editing,title})}}>
-      <input aria-label="Tarefa" maxLength={150} placeholder={'Ex.: '+pages[topic][3]}
+      <input aria-label="Tarefa" maxLength={150} placeholder={'Ex.: '+pages[topic][2]}
         value={title} disabled={busy} onChange={e=>setTitle(e.target.value)}/>
       {editing && <button type="button" onClick={reset}>Cancelar</button>}
       <button disabled={busy||!title.trim()} className="primary">{editing?'Salvar':<><Plus size={18}/>Adicionar</>}</button>

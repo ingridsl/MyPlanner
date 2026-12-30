@@ -138,19 +138,19 @@ function App(){
   const add = ()=>edit({day,time:'09:00',title:'',category:categories[0]})
   const field = name => ({value:draft[name],onChange:e=>edit({...draft,[name]:e.target.value})})
   return <main>
-    <header><img width="42" src="/icon.svg" alt=""/>MyPlanner
+    <header><a className="brand" href="#agenda" title="Ir para a agenda"><img width="42" src="/icon.svg" alt=""/>MyPlanner</a>
       {settings||page ? <a href="#agenda"><ChevronLeft/>Voltar à agenda</a> : <>
         <a href="#configuracoes" title="Configurações" aria-label="Configurações"><Settings/></a>
         <button className="primary" onClick={add}><Plus/> Novo compromisso</button>
       </>}
     </header>
     <div className="workspace">
-    <Sidebar page={page}/>
+    <Sidebar page={page} theme={theme}/>
     <div className="content">
     {themeError && <p role="alert">{themeError}</p>}
     <section className="banner">
       <div><h1>{page?pages[page][0]:settings?'Configurações':'Minha agenda'} <Heart fill="currentColor"/></h1>
-      {page?pages[page][2]:settings?'Deixe a agenda com a sua cara.':'Um dia de cada vez, no seu ritmo.'}</div>
+      {page?pages[page][1]:settings?'Deixe a agenda com a sua cara.':'Um dia de cada vez, no seu ritmo.'}</div>
       <img src={'/'+theme+'.svg'} alt={themes[theme][1]}/>
     </section>
     {page && page!=='concursos' ? <Tasks key={page} topic={page}/> : settings ? <section className="card preferences">

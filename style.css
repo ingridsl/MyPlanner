@@ -114,6 +114,7 @@ footer i{width:8px;height:8px}
 }
 header a{margin-left:auto;display:flex;align-items:center;text-decoration:none;color:var(--deep);font-size:16px;letter-spacing:0;padding:9px;border-radius:12px}
 header a:hover{background:var(--light)}
+header .brand{margin:0;padding:0;color:inherit;font-size:inherit;letter-spacing:inherit;gap:inherit}
 header .primary{margin-left:0}
 h1 svg{color:var(--line)}
 .preferences{margin-top:24px}
@@ -138,12 +139,13 @@ header{font-size:16px}
 h1{font-size:20px}
 h1 svg{width:16px}
 }
-.workspace{display:grid;grid-template-columns:194px minmax(0,1fr);gap:24px;align-items:start}
+.workspace{display:grid;grid-template-columns:212px minmax(0,1fr);gap:24px;align-items:start}
 .sidebar{display:grid;position:sticky;top:18px;padding:12px;gap:8px}
 .sidebar a{display:flex;align-items:center;gap:12px;border-radius:16px;padding:10px;font-weight:800;text-decoration:none;color:var(--ink)}
 .sidebar a:hover,.sidebar [aria-current]{background:var(--light);color:var(--deep)}
 .sidebar [aria-current]{box-shadow:inset 0 0 0 2px var(--line)}
-.sidebar span{display:grid;place-items:center;background:var(--bg);width:40px;height:40px;border-radius:14px;color:color-mix(in srgb,var(--dot) 70%,#342439)}
+.sidebar span{display:grid;place-items:center;background:var(--bg);width:68px;height:68px;border-radius:22px;flex:none}
+.sidebar svg{width:100%;height:100%}
 .exam small{display:block;white-space:pre-wrap;margin-top:6px;color:var(--soft);font-weight:600}
 .exam span{min-width:0}
 textarea{width:100%;resize:vertical;font:inherit;color:inherit;border:1px solid var(--edge);border-radius:12px;padding:10px}
@@ -167,6 +169,7 @@ textarea{width:100%;resize:vertical;font:inherit;color:inherit;border:1px solid 
  .workspace{display:block}
  .sidebar{position:static;grid-template-columns:repeat(4,1fr);gap:2px;margin-bottom:16px;border-radius:20px}
  .sidebar a{font-size:12px}
+ .sidebar span{width:min(16vw,64px);height:min(16vw,64px);border-radius:16px}
  .tasks form{flex-wrap:wrap}
  .tasks input{flex-basis:100%}
  .tasks nav span{font-size:13px}
