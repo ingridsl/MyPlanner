@@ -1,5 +1,5 @@
 import React, {useState} from 'react'
-import {areas,initial,plan,score,results} from './study.mjs'
+import {areas,initial,plan,score,results,topicLimit} from './study.mjs'
 import './study.css'
 import Mock from './Mock'
 import Chart from './Chart'
@@ -104,16 +104,22 @@ function Panel({exam,today,setEvents}){
 
 function Rules({data,save}){
   const [rules,set]=useState(data.rules)
+  const [topicError,warn]=useState('')
   const patch=values=>set({...rules,...values})
   function submit(e){
     e.preventDefault()
     const fields=new FormData(e.target)
     const updated=rules.areas.map((a,i)=>{
       if(i===1&&!rules.extra) return a
-      const topics=fields.get('topics'+i).split(/[;,\n]/).map(s=>s.trim()).filter(Boolean)
+      const topics=fields.get('topics'+i).split(/[;\n]/).map(s=>s.trim().replace(/\\$/, '').trim()).filter(Boolean)
       const min=fields.get('minimum'+i)
       return {weight:Number(fields.get('weight'+i)),topics:[...new Set(topics)],minimum:min===''?null:Number(min)}
     })
+    for(const [i,area] of updated.entries()){
+      const long=area.topics.find(t=>t.length>topicLimit)
+      if(long) return warn(areas[i]+' — “'+long.slice(0,50)+'…” excede o limite de '+topicLimit+' caracteres por conteúdo.')
+    }
+    warn('')
     save({rules:{...rules,areas:updated,margin:Number(fields.get('margin'))}},0)
   }
   return <form onSubmit={submit}>
@@ -132,17 +138,18 @@ function Rules({data,save}){
     </div>
     <label className="toggle"><input type="checkbox" checked={rules.penalty} onChange={e=>patch({penalty:e.target.checked})}/>Uma errada anula uma certa na mesma área</label>
     <label className="toggle"><input type="checkbox" checked={rules.extra} onChange={e=>patch({extra:e.target.checked})}/>Incluir conhecimentos complementares</label>
-    <p>Separe os conteúdos por vírgula ou por linha. Os pesos e a correção valem para os novos simulados.</p>
+    <p>Separe os conteúdos por ponto e vírgula (;) ou use uma linha por conteúdo. Os pesos e a correção valem para os novos simulados.</p>
     <p>Informe os mínimos em pontos já ponderados. Deixe em branco para não avaliar a área. Os alertas usam os mínimos atuais, inclusive no histórico.</p>
     <label>Margem de atenção acima do mínimo (%)<input type="number" name="margin" required min="0" max="100" step="0.1" defaultValue={rules.margin??10}/></label>
     {areas.map((name,i)=><div className="ruleLine" key={name} hidden={i===1&&!rules.extra}>
       <label>Conhecimentos {name.toLowerCase()}<textarea rows={2} name={'topics'+i}
-        placeholder={i===2?'Banco de dados, IA':'Conteúdos da área'} defaultValue={rules.areas[i].topics.join(', ')}/></label>
+        placeholder={i===2?'Banco de dados; IA':'Conteúdos da área'} defaultValue={rules.areas[i].topics.join('; ')}/></label>
       <label>Peso<input type="number" name={'weight'+i} min="0.01" max="1000" step="0.01"
         disabled={i===1&&!rules.extra} required defaultValue={rules.areas[i].weight}/></label>
       <label>Mínimo<input type="number" name={'minimum'+i} min="0" max="10000000000" step="0.01"
         disabled={i===1&&!rules.extra} defaultValue={rules.areas[i].minimum??''}/></label>
     </div>)}
+    {topicError&&<p role="alert">{topicError}</p>}
     <div className="studyActions"><button className="primary">Salvar regras</button></div>
   </form>
 }

@@ -1,5 +1,5 @@
 import React, {useState} from 'react'
-import {areas,score,results,topicsFor} from './study.mjs'
+import {areas,score,results,topicsFor,topicLimit} from './study.mjs'
 import Minimum from './Minimum'
 import {Plus,X} from 'lucide-react'
 
@@ -65,7 +65,7 @@ export default function Mock({data,today,save,editing,cancel,grade}){
         {part.rows.map((r,j)=>{
           const patch=values=>update(change(part.rows,j,{...r,...values}))
           return <div className="mockRow" key={j}>
-            <label>Conteúdo<input list={'topics'+i} maxLength={120} placeholder={part.rows.length===1?'Área inteira':'Escolha ou digite'} value={r.topic} onChange={e=>patch({topic:e.target.value})}/></label>
+            <label>Conteúdo<input list={'topics'+i} maxLength={topicLimit} placeholder={part.rows.length===1?'Área inteira':'Escolha ou digite'} value={r.topic} onChange={e=>patch({topic:e.target.value})}/></label>
             {Object.entries({right:'Acertos',wrong:'Erros',blank:'Em branco'}).map(([key,label])=>
               <label key={key}>{label}<input type="number" min="0" max="10000000" placeholder="0"
                 value={r[key]||''} onChange={e=>patch({[key]:Number(e.target.value)})}/></label>)}

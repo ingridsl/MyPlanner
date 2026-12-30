@@ -1,5 +1,5 @@
 import React,{useState} from 'react'
-import {areas,initial,topicsFor} from './study.mjs'
+import {areas,initial,topicsFor,topicLimit} from './study.mjs'
 
 import {useStudySave} from './Study'
 import {manualLinks} from './similarity.mjs'
@@ -20,7 +20,7 @@ function Side({exam,index,topic,onIndex,onTopic,external}){
     {exam?<label>Conteúdo<select value={topic} onChange={e=>onTopic(e.target.value)}>
       <option value="">Área inteira</option>
       {[...new Set([...topics,topic])].filter(Boolean).map(t=><option key={t}>{t}</option>)}
-    </select></label>:<label>Conteúdo externo<input maxLength={120} placeholder="Área inteira" value={topic} onChange={e=>onTopic(e.target.value)}/></label>}
+    </select></label>:<label>Conteúdo externo<input maxLength={topicLimit} placeholder="Área inteira" value={topic} onChange={e=>onTopic(e.target.value)}/></label>}
     <div className="chips">{topics.map(t=><button key={t} type="button" aria-pressed={t===topic}
       onClick={()=>onTopic(t===topic?'':t)}>{t}</button>)}</div>
     {exam&&!topics.length&&<small>Sem conteúdos cadastrados nesta área.</small>}
@@ -76,19 +76,33 @@ function PastEditor({exam,item,setEvents,close}){
   const dialog=React.useRef(null)
   React.useEffect(()=>{dialog.current.showModal()},[])
   const entries=data.pastTopics||[]
-  const others=entries.filter(t=>t.area!==item.index||t.topic!==item.topic)
-  const marked=others.length!==entries.length
-  async function submit(){
-    const pastTopics=marked?others:[...entries,{area:item.index,topic:item.topic}]
+  const matchesItem=t=>t.area===item.index&&t.topic===item.topic
+  const marked=entries.find(matchesItem)
+  const [confidence,setConfidence]=useState(marked?.confidence??'')
+  async function submit(remove=false){
+    const pastTopics=entries.filter(t=>!matchesItem(t))
+    if(!remove){
+      const entry={area:item.index,topic:item.topic}
+      if(confidence!=='') entry.confidence=Number(confidence)
+      pastTopics.push(entry)
+    }
     if(await persist({pastTopics})) close()
   }
   return <dialog ref={dialog} onCancel={close}>
     <h2>Aprendizado passado</h2>
     <p>{endpoint(item)}</p>
-    <div className="studyActions">
-      <button disabled={busy} onClick={close}>Cancelar</button>
-      <button disabled={busy} className="primary" onClick={submit}>{marked?'Remover marcação':'Já estudei este conteúdo'}</button>
-    </div>
+    <form onSubmit={e=>{e.preventDefault();submit()}}>
+      <label>Confiança no conteúdo (%)
+        <input type="number" min="0" max="100" step="1" placeholder="De 0 a 100" value={confidence}
+          onChange={e=>setConfidence(e.target.value)}/>
+      </label>
+      <small>Deixe em branco para mostrar apenas “Já vi”.</small>
+      <div className="studyActions">
+        {marked&&<button type="button" disabled={busy} onClick={()=>submit(true)}>Remover marcação</button>}
+        <button type="button" disabled={busy} onClick={close}>Cancelar</button>
+        <button disabled={busy} className="primary">{marked?'Salvar confiança':'Já estudei este conteúdo'}</button>
+      </div>
+    </form>
     {message&&<p role="alert">{message}</p>}
   </dialog>
 }
@@ -96,6 +110,7 @@ const matches=(exam,area,topic,n)=>exam.id===n.exam.id&&area===n.index&&topic===
 
 export default function Compare({exams,setEvents}){
   const [overview,toggle]=useState(false)
+  const [showPast,setShowPast]=useState(()=>localStorage.getItem('planner.showPast')!=='false')
   const [first,select]=useState(null)
   const [editing,edit]=useState(null)
   const [hint,inform]=useState('')
@@ -145,21 +160,28 @@ export default function Compare({exams,setEvents}){
       <div className="flowLegend">
         <span className="badge low">0 a 39%</span><span className="badge near">40 a 74%</span>
         <span className="badge high">75 a 100%</span>
-        {!overview&&<span className="badge pastBadge">✓ Aprendizado passado</span>}
+        {!overview&&<label className="badge pastBadge toggle pastToggle">
+          <input type="checkbox" checked={showPast} onChange={e=>{
+            clear()
+            setShowPast(e.target.checked)
+            localStorage.setItem('planner.showPast',String(e.target.checked))
+          }}/>
+          Mostrar aprendizado passado
+        </label>}
         <small>Sem faixa = sem avaliação</small>
       </div>
-      {!overview&&<p>Já estudou um conteúdo? Clique nele e escolha <b>Aprendizado passado</b>. A marcação azul não exige outra prova nem percentual.</p>}
+      {!overview&&showPast&&<p>Já estudou um conteúdo? Clique nele e escolha <b>Aprendizado passado</b>. O percentual na faixa azul indica sua confiança nesse conteúdo.</p>}
       {overview&&<p>Esta visão mostra apenas as equivalências registradas entre áreas inteiras.</p>}
       {first&&<div className="flowChoice" role="status">
         <strong>{endpoint(first)}</strong>
         <span>{hint||(first.exam.past?'Escolha um conteúdo que já estudou.':'Escolha o outro item.')}</span>
-        {first.exam.day&&first.topic&&<button className="pastBadge" onClick={()=>open({left:first.exam,pastItem:first})}>
+        {showPast&&first.exam.day&&first.topic&&<button className="pastBadge" onClick={()=>open({left:first.exam,pastItem:first})}>
           {first.edges.some(e=>e.past)?'Rever aprendizado passado':'Aprendizado passado'}
         </button>}
         {first.exam.day&&<button className="today" onClick={()=>open({left:first.exam,seed:{source:first.index,fromTopic:first.topic}})}>+ Concurso externo</button>}
         <button onClick={clear}>Cancelar</button>
       </div>}
-      <Sankey exams={exams} overview={overview} first={first} pick={pick} edit={open}/>
+      <Sankey exams={exams} overview={overview} showPast={showPast} first={first} pick={pick} edit={open}/>
       <small>Para vincular uma prova não cadastrada, clique em um item e depois em “+ Concurso externo”.</small>
       {!!manual.length&&<details>
         <summary>Conexões registradas ({manual.length})</summary>

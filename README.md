@@ -32,7 +32,8 @@ concurso tem regras, simulados e registros diários independentes.
 
 1. Em **Regras e conteúdos**, escolha a banca ou escreva outra. Confira o
    formato, o desconto por erro e os pesos conforme o edital. Ative a área
-   complementar se necessário. Separe os conteúdos por vírgulas ou linhas.
+   complementar se necessário. Separe os conteúdos por ponto e vírgula (`;`)
+   ou use uma linha por conteúdo. Vírgulas fazem parte do nome.
 2. Em **Simulados**, use uma linha para a área inteira ou divida as questões
    por conteúdo. Inclua as questões em branco. Linhas sem questões são ignoradas.
    A nota de cada área é o peso multiplicado pelos acertos, descontando os erros
@@ -75,7 +76,8 @@ Para registrar uma prova não cadastrada, escolha o primeiro item e clique em
 
 Em **Todos os conteúdos**, clique no assunto e em **Aprendizado passado**
 para indicar que já o estudou. A ligação azul vale apenas para o conteúdo
-daquela área e prova. Clique em **Já vi** para remover a marcação.
+daquela área e prova. Informe sua confiança de 0 a 100% ou deixe o campo
+vazio para exibir **Já vi**. Clique na faixa azul para editar ou remover a marcação.
 
 ## Desenvolvimento
 

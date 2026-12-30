@@ -3,11 +3,13 @@ import {areas} from './study.mjs'
 import {diagram} from './similarity.mjs'
 
 const color=e=>e.past?'#608adc':e.percent<40?'#df7494':e.percent<75?'#d89b28':'#30a988'
+const badge=e=>e.past?(e.confidence==null?'Já vi':e.confidence+'%'):e.percent+'%'
+const linkLabel=e=>describe(e.a)+' ↔ '+describe(e.b)+' · '+badge(e)+(e.past&&e.confidence!=null?' de confiança':'')
 const describe=n=>n.exam.past?n.exam.title:[n.exam.title,areas[n.index],n.topic].filter(Boolean).join(' · ')
 const lines=text=>text.match(/.{1,30}(?:\s|$)|.{1,30}/gu)||[text]
 
-function layout(exams,overview){
-  const {groups,links}=diagram(exams,overview)
+function layout(exams,overview,showPast){
+  const {groups,links}=diagram(exams,overview,showPast)
   const heights=[4,4]
   const placed=new Map()
   for(const g of groups){
@@ -64,9 +66,9 @@ function action(label,click){
     onKeyDown:e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();click()}}}
 }
 
-export default function Sankey({exams,overview,first,pick,edit}){
+export default function Sankey({exams,overview,showPast,first,pick,edit}){
   const [hover,setHover]=useState('')
-  const {groups,links,height}=layout(exams,overview)
+  const {groups,links,height}=layout(exams,overview,showPast)
   const focus=hover||first?.key
   const lit=e=>[e.key,e.a.key,e.b.key].includes(focus)
   function highlight(key){
@@ -76,7 +78,7 @@ export default function Sankey({exams,overview,first,pick,edit}){
   return <div className="flowScroll">
     <svg className="sankey" viewBox={'0 0 1000 '+height} role="group" aria-label="Equivalências manuais">
       {links.map(e=>{
-        const description=describe(e.a)+' ↔ '+describe(e.b)+(e.past?'':' · '+e.percent+'%')
+        const description=linkLabel(e)
         const d=arm(e.a,e.start,e)+' '+arm(e.b,e.end,e)
         return <g key={e.key} {...action(description,()=>edit(e))} {...highlight(e.key)}>
           <title>{description}</title>
@@ -87,9 +89,9 @@ export default function Sankey({exams,overview,first,pick,edit}){
       })}
       {links.map(e=><g key={e.key} transform={'translate('+e.x+' '+e.y+')'} className="flowPercent"
         onClick={()=>edit(e)} {...highlight(e.key)}>
-        <title>{describe(e.a)} ↔ {describe(e.b)}</title>
+        <title>{linkLabel(e)}</title>
         <rect x="-28" y="-12" width="56" height="24" rx="12" fill="white" stroke={color(e)} strokeWidth={lit(e)?3:1.6}/>
-        <text y="5" textAnchor="middle">{e.past?'Já vi':e.percent+'%'}</text>
+        <text y="5" textAnchor="middle" fill={e.past?'#315fa8':'var(--ink)'}>{badge(e)}</text>
       </g>)}
       {groups.map(g=><g key={g.exam.id} transform={'translate('+(g.side?720:0)+' 0)'}>
         <rect y={g.top} width="280" height={g.height} rx="14" fill="var(--paper)"/>

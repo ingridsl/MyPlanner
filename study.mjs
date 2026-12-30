@@ -1,4 +1,5 @@
 export const areas = ['Básicos','Complementares','Específicos']
+export const topicLimit = 1000
 export function topicsFor(data,index){
   const topics=new Map()
   const add=name=>{

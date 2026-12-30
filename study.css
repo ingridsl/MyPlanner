@@ -61,6 +61,8 @@
 .sankey .flowDate{font-size:12px;fill:var(--soft)}
 .flowLegend{display:flex;align-items:center;flex-wrap:wrap}
 .pastBadge{background:#dceaff;color:#315fa8}
+.study .pastToggle{flex:none;gap:6px;margin:5px}
+.pastToggle input{accent-color:#315fa8}
 .flowChoice,.flowModes{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .flowChoice{position:sticky;top:6px;z-index:1;background:white;padding:10px;border:1px solid var(--line);border-radius:14px}
 .flowChoice span{margin-right:auto}

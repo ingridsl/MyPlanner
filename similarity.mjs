@@ -11,7 +11,7 @@ export function manualLinks(exams){
 }
 
 // A topic belongs to exactly one exam and area. Only saved links connect nodes.
-export function diagram(exams,overview=false){
+export function diagram(exams,overview=false,showPast=true){
   const groups=new Map()
   const links=[]
   function group(exam){
@@ -45,13 +45,14 @@ export function diagram(exams,overview=false){
     b.edges.push(edge)
     links.push(edge)
   }
-  if(!overview){
+  if(!overview&&showPast){
     const b=node(pastLearning,0)
     for(const exam of exams){
-      for(const {area,topic} of exam.study?.pastTopics||[]){
+      for(const {area,topic,confidence} of exam.study?.pastTopics||[]){
         node(exam,area)
         const a=node(exam,area,topic)
-        const edge={a,b,past:true,key:'past-'+a.key,width:5}
+        const edge={a,b,past:true,confidence,key:'past-'+a.key,
+          width:confidence==null?5:Math.max(2,confidence*.16)}
         a.edges.push(edge)
         b.edges.push(edge)
         links.push(edge)

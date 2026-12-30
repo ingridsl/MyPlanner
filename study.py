@@ -18,8 +18,12 @@ def weight(value):
     require(type(value) in (float, int) and 0 < value <= 1000)
 
 
-def text(value):
-    require(isinstance(value, str) and len(value) <= 120)
+def text(value, limit=120):
+    require(isinstance(value, str) and len(value) <= limit)
+
+
+def topic_name(value):
+    text(value, limit=1000)
 
 
 def validate_study(data, exam_day):
@@ -37,15 +41,17 @@ def validate_study(data, exam_day):
             require(type(minimum) in (int, float) and 0 <= minimum <= 10000000000)
         require(isinstance(area["topics"], list))
         for topic in area["topics"]:
-            text(topic)
+            topic_name(topic)
             require(topic.strip())
     count(data["goal"])
     previous = data.get("pastTopics", [])
     require(isinstance(previous, list))
     for entry in previous:
         require(type(entry["area"]) is int and entry["area"] in (0, 1, 2))
-        text(entry["topic"])
+        topic_name(entry["topic"])
         require(entry["topic"].strip())
+        if "confidence" in entry:
+            require(type(entry["confidence"]) is int and 0 <= entry["confidence"] <= 100)
     for day, tasks in data.get("daily", {}).items():
         valid_day(day)
         require(isinstance(tasks, list))
@@ -58,8 +64,9 @@ def validate_study(data, exam_day):
     for link in links:
         require(link["source"] in (0, 1, 2) and link["target"] in (0, 1, 2))
         require(type(link["percent"]) is int and 0 <= link["percent"] <= 100)
-        for field in ("external", "fromTopic", "toTopic"):
-            text(link[field])
+        text(link["external"])
+        topic_name(link["fromTopic"])
+        topic_name(link["toTopic"])
         require((type(link["id"]) is int and link["id"] > 0) or
                 (link["id"] is None and link["external"].strip()))
     if data["deadline"] != "":
@@ -81,7 +88,7 @@ def validate_study(data, exam_day):
             require(isinstance(part["rows"], list) and part["rows"])
             total = 0
             for row in part["rows"]:
-                text(row["topic"])
+                topic_name(row["topic"])
                 for field in ("right", "wrong", "blank"):
                     count(row[field])
                     total += row[field]
