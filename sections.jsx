@@ -1,5 +1,5 @@
 import React, {useState,useEffect} from 'react'
-import {Plus,Check,Trash2,Pencil} from 'lucide-react'
+import {Plus,Check,Trash2,Pencil,BookOpen,RefreshCw,Maximize} from 'lucide-react'
 import Mascot from './Mascot'
 
 export const pages = {
@@ -16,6 +16,22 @@ export function Sidebar({page,theme}){
         <span className={'c'+index}><Mascot theme={theme} topic={id}/></span>{label}
       </a>)}
   </nav>
+}
+
+export function BookList(){
+  const [version,reload]=useState(0)
+  const frame=React.useRef(null)
+  return <section className="card booklist">
+    <div className="bookbar">
+      <h2><BookOpen/>BookList</h2>
+      <a href="http://localhost:4200/" target="_blank" rel="noopener noreferrer">Abrir em nova aba</a>
+      <button onClick={()=>reload(v=>v+1)} aria-label="Recarregar BookList" title="Recarregar BookList"><RefreshCw size={18}/></button>
+      {document.fullscreenEnabled && <button onClick={()=>frame.current.requestFullscreen()}
+        aria-label="Tela cheia" title="Tela cheia"><Maximize size={18}/></button>}
+    </div>
+    <iframe ref={frame} key={version} title="BookList" src="http://localhost:4200/"/>
+    <small>Se a janela não carregar, execute BookList.cmd na pasta BookList e clique em Recarregar BookList.</small>
+  </section>
 }
 
 export function Tasks({topic}){

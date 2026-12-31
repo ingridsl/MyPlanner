@@ -149,7 +149,13 @@ h1 svg{width:16px}
 .exam small{display:block;white-space:pre-wrap;margin-top:6px;color:var(--soft);font-weight:600}
 .exam span{min-width:0}
 textarea{width:100%;resize:vertical;font:inherit;color:inherit;border:1px solid var(--edge);border-radius:12px;padding:10px}
-.tasks{margin-top:24px}
+.tasks,.booklist{margin-top:24px}
+.bookbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bookbar svg,.bookbar a{color:var(--deep)}
+.bookbar a,.booklist small{font-size:14px}
+.booklist small{color:var(--soft)}
+.booklist iframe{display:block;width:100%;height:80vh;border:1px solid var(--edge);border-radius:16px;margin:14px 0 8px;background:white}
+.booklist iframe:fullscreen{border:0;border-radius:0}
 .tasks progress{width:100%;margin:15px 0}
 .tasks form{display:flex;align-items:center;gap:10px;margin-bottom:24px}
 .tasks input{margin:0;min-width:0;flex:1}

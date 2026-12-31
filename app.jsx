@@ -4,7 +4,7 @@ import {ChevronLeft, ChevronRight, Plus, X, Check, Trash2, Heart, CalendarDays, 
 import '@fontsource/nunito/latin-600.css'
 import '@fontsource/nunito/latin-800.css'
 import './style.css'
-import {Sidebar,Tasks,pages} from './sections'
+import {Sidebar,Tasks,pages,BookList} from './sections'
 import Study from './Study'
 import ExamDay from './ExamDay'
 import {Reaction} from './Mascot'
@@ -203,6 +203,7 @@ function App(){
       {page?pages[page][1]:settings?'Deixe a agenda com a sua cara.':'Um dia de cada vez, no seu ritmo.'}</div>
       <img src={'/'+theme+'.svg'} alt={themes[theme][1]}/>
     </section>
+    {page==='livros' && <BookList/>}
     {page && page!=='concursos' ? <Tasks key={page} topic={page}/> : settings ? <section className="card preferences">
       <h2>Tema e mascote</h2>
       <p>Escolha uma combinação. A agenda salva sua preferência automaticamente.</p>
