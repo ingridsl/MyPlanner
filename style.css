@@ -116,6 +116,28 @@ header a{margin-left:auto;display:flex;align-items:center;text-decoration:none;c
 header a:hover{background:var(--light)}
 header .brand{margin:0;padding:0;color:inherit;font-size:inherit;letter-spacing:inherit;gap:inherit}
 header .primary{margin-left:0}
+header{position:relative}
+.services{position:relative;margin-left:auto;font-size:15px;letter-spacing:0}
+.services + a{margin-left:0}
+.services>button{gap:6px;color:var(--deep)}
+.services>button[aria-expanded=true]{background:var(--light)}
+.services i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#928b99}
+.services .online{background:#23845e}
+.services .offline{background:#c54045}
+.services .servicePanel{position:absolute;right:0;top:calc(100% + 8px);z-index:20;width:min(330px,96vw);padding:16px;border-radius:18px;box-shadow:0 10px 32px #35244124}
+.servicePanel>div{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--edge);padding:10px 0;font-size:14px}
+.servicePanel>div:first-child{padding-top:0;font-size:17px}
+.servicePanel i{margin-right:6px}
+.servicePanel small{display:block;margin-top:12px;color:var(--soft)}
+@media(max-width:760px){
+ .services{position:static}
+ .services>button span,.services>button svg:last-child{display:none}
+ .services .servicePanel{top:90%}
+}
+@media(max-width:450px){
+ header{flex-wrap:wrap;height:auto;padding:10px 0}
+ header .primary{margin-left:auto}
+}
 h1 svg{color:var(--line)}
 .preferences{margin-top:24px}
 .choices{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}

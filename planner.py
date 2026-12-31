@@ -8,11 +8,32 @@ import webbrowser
 from contextlib import closing
 from datetime import datetime
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from urllib.request import urlopen
 
 ROOT = Path(__file__).resolve().parent
 URL = "http://127.0.0.1:8765"
+
+SERVICES = [
+    ("BookList", "Sistema", "localhost", 4200, "/", b"<title>BookList"),
+    ("BookList", "API", "127.0.0.1", 8001, "/api/health/", {"status": "ok"}),
+]
+
+
+def service_status(name, kind, host, port, path, expected):
+    online = False
+    try:
+        with closing(HTTPConnection(host, port, timeout=2)) as client:
+            client.request("GET", path)
+            response = client.getresponse()
+            if response.status == 200:
+                body = response.read(16384)
+                online = (expected in body if isinstance(expected, bytes)
+                          else json.loads(body) == expected)
+    except (OSError, HTTPException, ValueError):
+        pass
+    return dict(name=name, kind=kind, online=online)
 
 
 class Planner(SimpleHTTPRequestHandler):
@@ -54,6 +75,8 @@ class Planner(SimpleHTTPRequestHandler):
                 return
         if self.path == "/api/health":
             return self.reply("MyPlanner")
+        if self.path == "/api/services":
+            return self.reply([service_status(*service) for service in SERVICES])
         if self.path not in ("/api/events", "/api/theme", "/api/tasks"):
             return super().do_GET()
         try:

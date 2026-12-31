@@ -5,6 +5,7 @@ import '@fontsource/nunito/latin-600.css'
 import '@fontsource/nunito/latin-800.css'
 import './style.css'
 import {Sidebar,Tasks,pages,BookList} from './sections'
+import ServiceStatus from './ServiceStatus'
 import Study from './Study'
 import ExamDay from './ExamDay'
 import {Reaction} from './Mascot'
@@ -189,6 +190,7 @@ function App(){
   const field = name => ({value:draft[name],onChange:e=>edit({...draft,[name]:e.target.value})})
   return <main>
     <header><a className="brand" href="#agenda" title="Ir para a agenda"><img width="42" src="/icon.svg" alt=""/>MyPlanner</a>
+      <ServiceStatus/>
       {settings||page ? <a href="#agenda"><ChevronLeft/>Voltar à agenda</a> : <>
         <a href="#configuracoes" title="Configurações" aria-label="Configurações"><Settings/></a>
         <button className="primary" onClick={add}><Plus/> Novo compromisso</button>
