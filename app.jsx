@@ -29,15 +29,12 @@ function countdown(day,today){
 const reactions=['Muito ruim · Reprovada','Mais ou menos','Tá indo bem','Muito bom','Arrasando!']
 const number=n=>n.toLocaleString('pt-BR',{maximumFractionDigits:2})
 
-function LatestMock({theme,data}){
-  const result=latestResult(data)
-  if(!result) return null
+function LatestMock({result}){
   const {day,points,max,percent,mood,failed,near}=result
   const info=['Último simulado · '+day.split('-').reverse().join('/'),reactions[mood],
     failed.length?'Abaixo do mínimo em '+failed.join(', '):'',
     near.length?'No mínimo ou na margem de atenção em '+near.join(', '):''].filter(Boolean).join(' · ')
   return <span className="latestMock" title={info} role="img" aria-label={info+' · '+number(points)+' de '+number(max)+' pontos · '+number(percent)+'%'}>
-    <Reaction theme={theme} mood={mood}/>
     <b>{number(points)}/{number(max)} · {number(percent)}%</b>
   </span>
 }
@@ -64,17 +61,21 @@ function Exams({events,today,edit,day,expanded,setEvents,theme}){
   const exams = events.filter(isExam)
   const past = exams.filter(item=>item.day<today).reverse()
   const upcoming = exams.filter(item=>item.day>=today).sort((a,b)=>Number(b.focus&&b.day>today)-Number(a.focus&&a.day>today))
-  const row = item=><div key={item.id} className="examBox">
-    <button className="exam" onClick={()=>edit(item)}>
+  const row = item=>{
+    const result=expanded?latestResult(item.study):null
+    return <div key={item.id} className="examBox">
+    <button className={'exam'+(result?' hasMock':'')} onClick={()=>edit(item)}>
     <span><span className="examName"><b><time dateTime={item.day}>{item.day.split('-').reverse().join('/')}</time>{item.title}</b>
-      {expanded&&<LatestMock data={item.study} theme={theme}/>}
+      {result&&<span className="examMascot"><Reaction theme={theme} mood={result.mood}/></span>}
+      {result&&<LatestMock result={result}/>}
+      {result&&<small>{item.notes||'Adicionar observações'}</small>}
     </span>
-      {expanded && <small>{item.notes||'Adicionar observações'}</small>}
+      {expanded&&!result&&<small>{item.notes||'Adicionar observações'}</small>}
     </span>
     <strong>{countdown(item.day,today)}</strong><Pencil size={15}/>
     </button>
     <ExamDay exam={item} today={today} setEvents={setEvents}/>
-  </div>
+  </div>}
   return <section className="card exams">
     <nav><h2>{expanded?'Minhas provas':'Concursos'}</h2>
       <div className="examActions">

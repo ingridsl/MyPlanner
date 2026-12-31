@@ -187,16 +187,30 @@ const assert = require('node:assert/strict')
     await page.locator('.examName .latestMock').getByText('16/30 · 53,33%').waitFor()
     for(const width of [1440,360]){
       await page.setViewportSize({width,height:800})
-      const dimensions=await page.locator('.latestMock svg').evaluate(svg=>{
-        const card=svg.closest('.examBox')
-        const current=card.offsetHeight
-        const mobile=window.innerWidth<=650
-        svg.style.cssText=mobile?'width:32px;height:28px;margin:0':'width:40px;height:34px;margin:0'
-        const original=card.offsetHeight
-        svg.removeAttribute('style')
-        return {current,original}
+      const dimensions=await page.locator('.examMascot svg').evaluate(svg=>{
+        const button=svg.closest('.exam')
+        const image=svg.getBoundingClientRect()
+        const box=svg.parentElement.getBoundingClientRect()
+        const buttonBox=button.getBoundingClientRect()
+        const name=button.querySelector('.examName')
+        const nameBox=name.getBoundingClientRect()
+        const titleBox=name.querySelector('b').getBoundingClientRect()
+        const scoreBox=name.querySelector('.latestMock').getBoundingClientRect()
+        const current=buttonBox.height
+        svg.style.display='none'
+        const withoutImage=button.getBoundingClientRect().height
+        svg.style.removeProperty('display')
+        return {imageHeight:image.height,boxHeight:box.height,current,withoutImage,
+          contentHeight:nameBox.height,
+          inBounds:image.top>=buttonBox.top&&image.bottom<=buttonBox.bottom,
+          titleGap:box.left-titleBox.right,leftOfScore:box.right<=scoreBox.left+1}
       })
-      assert.equal(dimensions.current,dimensions.original)
+      assert(Math.abs(dimensions.imageHeight-dimensions.boxHeight)<1)
+      assert(Math.abs(dimensions.boxHeight-dimensions.contentHeight)<1)
+      assert.equal(dimensions.current,dimensions.withoutImage)
+      assert(dimensions.inBounds)
+      assert(dimensions.titleGap>=0&&dimensions.titleGap<=9&&dimensions.leftOfScore)
+      assert(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth))
     }
     assert.match(await page.locator('.latestMock').getAttribute('title'),/Muito ruim · Reprovada/)
     await click('Definir meta')

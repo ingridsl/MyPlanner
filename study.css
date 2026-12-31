@@ -125,13 +125,19 @@
 .chips [aria-pressed=true]{background:var(--deep);color:white}
 .examPlan{margin:6px 0 15px;overflow-wrap:anywhere}
 .examPlan .studyActions input{max-width:none}
-.examBox{display:flex;align-items:center;background:var(--light);border-radius:16px;padding:8px;gap:6px;margin-top:10px;flex-wrap:wrap}
+.examBox{display:flex;align-items:center;background:var(--light);border-radius:16px;padding:2px;gap:1px;margin-top:10px;flex-wrap:wrap}
 .examBox .exam{margin:0;flex:1 1 390px;min-width:0;padding:8px}
 .examBox [role=alert]{width:100%}
+.exam.hasMock>span{min-width:0;flex:1}
+.exam.hasMock .examName{display:grid;grid-template-columns:minmax(0,max-content) 96px max-content;gap:0 8px;align-items:center;margin:0}
+.exam.hasMock .examName>b{grid-column:1;grid-row:1}
+.exam.hasMock .examName>small{grid-column:1;grid-row:2;width:0;min-width:100%}
+.exam .examMascot{position:relative;align-self:stretch;grid-column:2;grid-row:1/3;width:96px;margin:0}
+.examMascot svg{position:absolute;inset:0;width:100%;height:100%}
+.exam.hasMock .latestMock{grid-column:3;grid-row:1}
 .exam .examName{display:flex;align-items:center;gap:8px}
 .examName>b{min-width:0}
 .exam .latestMock{display:inline-flex;align-items:center;gap:4px;flex:none;margin:0;font-size:13px;color:var(--deep);white-space:nowrap}
-.latestMock svg{width:64px;height:54px;margin-block:-14px -6px}
 .examActions{display:flex;align-items:center;gap:6px}
 .iconButton{display:inline-grid;place-items:center;width:34px;height:34px;padding:0;border-radius:50%;background:var(--light);color:var(--deep)}
 .moodLegend{display:grid;gap:8px;list-style:none;padding:0;margin:12px 0 0}
@@ -140,10 +146,11 @@
 .moodLegend span{display:flex;flex-direction:column;font-size:13px;color:var(--deep)}
 .moodLegend small{color:var(--soft)}
 @media(max-width:650px){
+ .exam.hasMock .examName{grid-template-columns:minmax(0,max-content) 68px max-content}
+ .exam.hasMock .examMascot{width:68px}
  .exam .examName{gap:4px}
  .examName time{display:block;margin:0;font-size:12px}
  .exam .latestMock{font-size:11px;gap:2px}
- .latestMock svg{width:48px;height:40px;margin-block:-8px -4px}
 }
 .focusExam{order:-1;color:var(--deep)}
 .focusExam[aria-pressed=true]{color:#915c00}
